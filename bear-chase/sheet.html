@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#8aa;display:flex;flex-wrap:wrap;gap:6px;padding:6px;align-items:flex-end}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import * as P from './src/paint.js';
+const add = (o, s = 1) => { const c = o.tex ? o.tex.image : o.image; c.style.width = c.width * s + 'px'; document.body.appendChild(c); };
+for (const e of ['happy','look','shock','scream','pant','relief','dread']) add(P.paintHead(e), 0.6);
+add(P.paintTorso(), 0.6); add(P.paintPack(), 0.6); add(P.paintUpperArm(), 0.6); add(P.paintForeArm(), 0.6); add(P.paintThigh(), 0.6); add(P.paintShin(), 0.6); add(P.paintJar(), 0.6);
+for (const e of ['grumpy','sneak','roar','chase','dazed','happy','plead']) add(P.paintBearHead(e), 0.5);
+add(P.paintBearBody(), 0.45); add(P.paintBearArm(), 0.5); add(P.paintBearLeg(), 0.5);
+add(P.paintBang(), 1); add(P.paintStar(), 1); add(P.paintMoose(), 0.6); add(P.paintSign(), 0.5);
+add(P.paintFern(), 0.8); add(P.paintGrass(), 0.8); add(P.paintLeaf(28), 1); add(P.paintMountains(1), 0.4);
+window.READY = true;
+</script></body></html>

@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname } from 'node:path';
+const root = resolve('.');
+const mime = { '.html': 'text/html', '.js': 'text/javascript' };
+const server = createServer(async (req, res) => { try { const p = resolve(root, '.' + req.url.split('?')[0]); const d = await readFile(p); res.writeHead(200, { 'content-type': mime[extname(p)] ?? 'application/octet-stream' }).end(d); } catch { res.writeHead(404).end(); } }).listen(0, '127.0.0.1');
+await new Promise(r => server.once('listening', r));
+const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1700, height: 900 } });
+pg.on('pageerror', e => console.error('ERR', e.message)); pg.on('console', m => m.type() === 'error' && console.error(m.text()));
+await pg.goto(`http://127.0.0.1:${server.address().port}/sheet.html`); await pg.waitForFunction(() => window.READY, null, { timeout: 60000 });
+await pg.screenshot({ path: 'out/sheet.png', fullPage: true }); await b.close(); server.close(); console.log('ok');

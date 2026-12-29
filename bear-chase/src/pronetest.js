@@ -1,0 +1,10 @@
+import * as THREE from 'three';
+import { buildProne, poseProne, validateProne } from './prone.js';
+const W=1920,H=1080,out=document.getElementById('c'),oc=out.getContext('2d'),gl=document.createElement('canvas');gl.width=W;gl.height=H;
+const r=new THREE.WebGLRenderer({canvas:gl,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(W,H,false);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#cfd6cc');const cam=new THREE.PerspectiveCamera(35,W/H,.1,50);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(20,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#8a7a5a'}));sc.add(g);
+const P=buildProne();sc.add(P.root);console.warn('ISSUES '+JSON.stringify(validateProne(P)));
+const V=[[{pitch:1.5,arms:0,legs:0},[3,1.5,3.5],[0,.9,0]],[{pitch:.7,arms:.1,legs:.1},[3,1.5,3.5],[0,.6,0]],[{arms:.5,legs:.5},[0,2.8,2.2],[0,0,0]],[{arms:1,legs:1,breath:1},[0,3,1.5],[0,0,0]],[{arms:1,legs:1},[1.4,.7,1.3],[.3,.1,0]],[{arms:1,legs:1},[-2,1.4,2.2],[-.2,.1,0]]];
+window.renderFrame=(t)=>{oc.fillStyle='#000';oc.fillRect(0,0,W,H);V.forEach(([st,c,l],i)=>{poseProne(P,st);cam.position.set(...c);cam.lookAt(...l);cam.aspect=640/540;cam.updateProjectionMatrix();r.setSize(640,540,false);r.render(sc,cam);oc.drawImage(gl,0,0,640,540,(i%3)*640,Math.floor(i/3)*540,640,540);});};
+window.DURATION=.1;window.READY=true;
