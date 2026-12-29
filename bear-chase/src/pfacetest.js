@@ -1,0 +1,10 @@
+import * as THREE from 'three';
+import { buildPerson, posePerson, PERSONS } from './person.js';
+import { RETRO_NAMES } from './faces.js';
+const W=1960,H=1100,out=document.getElementById('c'),oc=out.getContext('2d'),gl=document.createElement('canvas');gl.width=W;gl.height=H;
+const r=new THREE.WebGLRenderer({canvas:gl,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(280,350,false);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#d8e2d0');const cam=new THREE.PerspectiveCamera(14,280/350,.1,50);cam.position.set(0,1.62,4.2);cam.lookAt(0,1.55,0);
+const P=buildPerson(PERSONS.ben);sc.add(P.root);oc.fillStyle='#000';oc.fillRect(0,0,W,H);
+const pick=['grin','angry','stunned','scared','smirk','sad','delight'];
+pick.forEach((n,i)=>{posePerson(P,{expr:n});r.render(sc,cam);oc.drawImage(gl,0,0,280,350,i*280,0,280,350);oc.fillStyle='#fff';oc.font='22px sans-serif';oc.fillText(n,i*280+10,340);});
+window.renderFrame=()=>{};window.DURATION=.1;window.READY=true;

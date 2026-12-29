@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { cv, tex } from './paint.js';
 import { mk } from './rig.js';
 import { eye, brow, mouth, BEN_FACE } from './chibi.js';
+import { RETRO, drawRetro } from './faces.js';
 const INK = '#17100d', S = 800;
 const rnd = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -26,6 +27,8 @@ function paintHead(expr, o) {
   x.fillStyle = '#7a4a2a'; if (o.hairStyle !== 'long') for (const s of [-1, 1]) { wob(x, ell(W / 2 + s * 262, 400, 34, 52, 30), 5 + s); x.fillStyle = o.hair; x.fill(); inkS(x, 9); }
   wob(x, ell(W / 2, 370, 262, 262), 3); const g = x.createRadialGradient(W / 2 - 60, 300, 40, W / 2, 380, 280); g.addColorStop(0, '#ffffff'); g.addColorStop(0.75, o.skin); g.addColorStop(1, '#e7ddd0'); x.fillStyle = g; x.fill(); inkS(x, 15);
   x.fillStyle = 'rgba(240,140,130,.4)'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(W / 2 + s * 170, 470, 36, 22, 0, 0, 7); x.fill(); }
+  if (RETRO[expr]) drawRetro(x, expr, W / 2, 450, { skin: o.skin, k: 1.05 });
+  else {
   const K = 1.75, ex = 98, ey = 410, feat = (fn) => { x.save(); x.scale(K, K); fn(); x.restore(); };
   feat(() => { eye(x, (W / 2 - ex) / K, ey / K, { ...f.e, side: 1 }); eye(x, (W / 2 + ex) / K, ey / K, { ...f.e, side: -1 }); });
   if (o.glasses) { x.strokeStyle = '#2b1a10'; x.lineWidth = 9; for (const s of [-1, 1]) { x.beginPath(); x.arc(W / 2 + s * ex, ey, 70, 0, 7); x.stroke(); } x.beginPath(); x.moveTo(W / 2 - ex + 70, ey); x.lineTo(W / 2 + ex - 70, ey); x.stroke(); x.fillStyle = 'rgba(180,215,240,.14)'; for (const s of [-1, 1]) { x.beginPath(); x.arc(W / 2 + s * ex, ey, 68, 0, 7); x.fill(); } }
@@ -33,7 +36,8 @@ function paintHead(expr, o) {
   x.fillStyle = '#efb89a'; x.beginPath(); x.ellipse(W / 2, 468, 16, 12, 0, 0, 7); x.fill();
   if (o.beard) { x.beginPath(); x.moveTo(110, 470); x.bezierCurveTo(130, 640, 446, 640, 466, 470); x.bezierCurveTo(400, 520, 176, 520, 110, 470); x.closePath(); x.fillStyle = o.hair; x.fill(); inkS(x, 10); }
   feat(() => mouth(x, W / 2 / K, 540 / K, f.m));
-  if (o.mustache) { x.fillStyle = o.hair === '#9a9a9a' ? '#4a4a52' : '#3a2616'; x.beginPath(); x.moveTo(W / 2, 486); x.bezierCurveTo(W / 2 - 40, 470, W / 2 - 110, 484, W / 2 - 126, 520); x.bezierCurveTo(W / 2 - 70, 508, W / 2 - 26, 516, W / 2, 504); x.bezierCurveTo(W / 2 + 26, 516, W / 2 + 70, 508, W / 2 + 126, 520); x.bezierCurveTo(W / 2 + 110, 484, W / 2 + 40, 470, W / 2, 486); x.closePath(); x.fill(); inkS(x, 7); }
+  }
+  if (o.mustache && !RETRO[expr]) { x.fillStyle = o.hair === '#9a9a9a' ? '#4a4a52' : '#3a2616'; x.beginPath(); x.moveTo(W / 2, 486); x.bezierCurveTo(W / 2 - 40, 470, W / 2 - 110, 484, W / 2 - 126, 520); x.bezierCurveTo(W / 2 - 70, 508, W / 2 - 26, 516, W / 2, 504); x.bezierCurveTo(W / 2 + 26, 516, W / 2 + 70, 508, W / 2 + 126, 520); x.bezierCurveTo(W / 2 + 110, 484, W / 2 + 40, 470, W / 2, 486); x.closePath(); x.fill(); inkS(x, 7); }
   if (f.sweat) { x.fillStyle = '#9fd8ff'; x.lineWidth = 6; x.strokeStyle = INK; x.beginPath(); x.moveTo(500, 250); x.quadraticCurveTo(535, 300, 500, 335); x.quadraticCurveTo(465, 300, 500, 250); x.fill(); x.stroke(); }
   if (o.hat === 'beanie') {
     x.beginPath(); x.moveTo(40, 330); x.bezierCurveTo(20, 120, 180, 40, W / 2, 44); x.bezierCurveTo(400, 40, 556, 120, 536, 330); x.bezierCurveTo(400, 290, 180, 290, 40, 330); x.closePath();
@@ -89,7 +93,7 @@ export function buildPerson(opts = PERSONS.ben) {
   R.torso = new THREE.Group(); R.hips.add(R.torso); R.torsoSpr = mk(ts, R.torso, 0, 0, 0);
   R.arms = [0, 1].map((i) => { const s = i ? -1 : 1, A = limb(R.torso, [shSock[i][0], shSock[i][1], -0.015], 0.019, 0.33, 0.31); A.s = s; A.hand = new THREE.Mesh(DOT_G, LINE_MAT); A.hand.scale.setScalar(0.04); R.torso.add(A.hand); return A; });
   R.head = new THREE.Group(); R.head.position.set(0, 0.5, 0.05); R.torso.add(R.head);
-  for (const n of Object.keys(BEN_FACE)) R.heads[n] = paintHead(n, o);
+  for (const n of Object.keys({ ...BEN_FACE, ...RETRO })) R.heads[n] = paintHead(n, o);
   R.headSpr = mk(R.heads.happy, R.head, 0, 0, 0);
   return R;
 }
