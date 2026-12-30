@@ -1,0 +1,53 @@
+{
+  "review": {"bindings":{"bear":"grizzly"},"type":"environment","stillAt":2,"proofAt":1,"mustSee":["Bear on left ledge watching upstream lane, no fish yet","Wooded distant bend and textured banks","Whitewater breaks on rocks below bear"]},
+  "duration": 6,
+  "systems": ["recast-navigation", "rapier-physics", "three-renderer", "animation-mixer", "json-director"],
+  "camera": {
+    "position": [5.0, 10.8, 18.5], "target": [-0.65, 0.25, -3.0],
+    "fov": 41, "width": 720, "height": 1280
+  },
+  "lighting": {
+    "sky": "#a8b5af", "fog": 0.004, "direction": [0.54, 0.77, 0.59],
+    "keyColor": "#fff0cf", "keyIntensity": 3.10,
+    "fillSky": "#c5dcdf", "fillGround": "#a39875", "fillIntensity": 1.01
+  },
+  "rapids": {
+    "seed": 73,
+    "speed": 2.45,
+    "fill": {"color": "#ffe0aa", "intensity": 180, "position": [4.8, 9.1, 4.8], "target": [-1.1, 0.3, 0.1]},
+    "vegetation": {
+      "pines": ["rapids-pine-a"]
+    },
+    "rocks": [
+      [-2.42, 0.29, -0.50, 1.32, 0.60, 1.28],
+      [-3.70, 0.18, -1.18, 0.98, 0.77, 1.29],
+      [-2.85, 0.01, 1.01, 1.02, 0.63, 0.92],
+      [2.29, -0.08, 0.81, 1.08, 0.73, 1.13],
+      [1.53, -0.48, 1.33, 0.73, 0.58, 0.94],
+      [-0.44, -0.41, 1.18, 0.66, 0.40, 0.69],
+      [-1.62, -0.35, 2.15, 0.53, 0.44, 0.75],
+      [2.14, -0.21, 3.72, 1.13, 0.66, 1.42],
+      [-2.91, -0.48, 5.26, 1.04, 0.52, 1.14],
+      [1.08, -0.63, 7.00, 0.63, 0.37, 0.66],
+      [2.82, 0.02, -2.66, 1.06, 0.63, 1.27],
+      [-1.85, -0.01, -4.29, 0.52, 0.49, 0.68],
+      [2.31, -0.02, -6.70, 0.96, 0.58, 0.90],
+      [-1.34, -0.15, -10.25, 0.63, 0.57, 0.62],
+      [0.63, -0.20, -15.54, 1.10, 0.60, 0.82],
+      [0.27, -0.56, 5.20, 0.67, 0.41, 0.85]
+    ]
+  },
+  "stage": [
+    {"center": [0, -1.9, 0], "size": [14, 1, 55], "visible": false},
+    {"center": [-2.42, 0.45, -0.50], "size": [2.0, 0.45, 1.9], "visible": false}
+  ],
+  "actors": [
+    {
+      "id": "bear", "asset": "grizzly", "position": [-2.44, 0.69, -0.58],
+      "height": 1.35, "radius": 0.40, "scale": 2.34, "yaw": 1.41,
+      "initial": "idle",
+      "gaze": {"bone": "Head_09", "pitch": 0.23, "sweep": 0.11}
+    }
+  ],
+  "cues": []
+}

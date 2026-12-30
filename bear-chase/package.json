@@ -1,1 +1,17 @@
-{"name":"bear-chase","private":true,"type":"module"}
+{
+  "name": "bear-chase",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "^1.55.0",
+    "three": "^0.188.0"
+  },
+  "optionalDependencies": {
+    "@ffmpeg-installer/darwin-arm64": "4.1.5",
+    "@ffprobe-installer/darwin-arm64": "5.0.1"
+  },
+  "scripts": {
+    "film": "node film-engine/film.mjs",
+    "film:test": "node --test film-engine/*.test.mjs && node film-engine/film.mjs check film-engine/walking-contact.json && node film-engine/film.mjs check film-engine/salmon-rapids.json"
+  }
+}

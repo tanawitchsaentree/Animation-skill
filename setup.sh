@@ -1,6 +1,17 @@
-#!/bin/bash
-# one-time setup (needs node >= 20, ffmpeg on PATH or ~/.local/bin/ffmpeg)
-set -e
-cd "$(dirname "$0")/amazon" && npm install
-cd ../bear-chase && npm install three playwright && npx playwright install chromium
-echo "done. read CLAUDE.md"
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+node -e 'if (Number(process.versions.node.split(".")[0]) < 20) throw Error("Use Node 20+")'
+case "${1:-all}" in
+  all) npm ci --prefix amazon ;;
+  film) ;;
+  *) echo 'Usage: ./setup.sh [film]' >&2; exit 2 ;;
+esac
+cd bear-chase
+npm ci
+npm ci --prefix film-engine
+if [[ -z "${FILM_CHROMIUM:-}" ]]; then
+  ./node_modules/.bin/playwright install chromium
+fi
+npm run film:test
+echo 'Read AGENTS.md and bear-chase/film-engine/README.md'

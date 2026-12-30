@@ -1,0 +1,26 @@
+name: Film pipeline
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: bear-chase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm ci --prefix film-engine
+      - run: npm run film:test
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: npm run film -- still film-engine/walking-contact.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocking-review
+          path: bear-chase/film-engine/out/walking-contact/
+          if-no-files-found: error

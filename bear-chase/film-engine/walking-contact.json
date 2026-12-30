@@ -1,0 +1,10 @@
+{
+  "review": {"bindings":{"walker":"camper","bear":"grizzly"},"type":"blocking","stillAt":5.1,"proofAt":4,"mustSee":["Walker and bear beside obstacle","Bear visible at contact point"]},
+ "duration":10,
+ "systems":["recast-navigation","rapier-physics","three-renderer","animation-mixer","json-director"],
+ "camera":{"position":[5,13,22],"target":[0,0.7,0],"width":540,"height":960},
+ "stage":[{"center":[0,-0.2,0],"size":[16,0.4,12],"color":"#92927b"},{"center":[0,0.8,0],"size":[1.2,1.6,2.4],"color":"#655e51"}],
+ "actors":[{"id":"walker","asset":"camper","position":[-4,0,0],"height":1.75,"radius":0.30,"initial":"walk"},{"id":"bear","asset":"grizzly","position":[3.3,0,0],"height":1.1,"radius":0.42,"initial":"idle"}],
+ "cues":[{"at":0,"actor":"walker","do":"move","to":[3.3,0,0],"speed":1.7,"clip":"walk"},{"onContact":"walker","actor":"bear","do":"play","clip":"startle"},{"onContact":"bear","actor":"walker","do":"stop"}],
+ "expect":[{"type":"contact","actors":["walker","bear"],"time":5.133333333333333,"tolerance":0.02}]
+}

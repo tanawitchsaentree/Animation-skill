@@ -1,0 +1,154 @@
+{
+  "rapids-pine-a": {
+    "kind": "prop",
+    "model": "assets/Pine_A.glb",
+    "sha256": "62ab25f5ff28fd23107140013f333dd2c3280722db2e20d60be233566d04568f"
+  },
+  "rapids-pine-b": {
+    "kind": "prop",
+    "model": "assets/Pine_B.glb",
+    "sha256": "a0926f13e3bac4862250ac494d3d34a41676a9c24a683092fff82925f5e7a1af"
+  },
+  "rapids-fern": {
+    "kind": "prop",
+    "model": "assets/Fern_A.glb",
+    "sha256": "31c61543ef4301555e330adc53ad5b2649e165f50918e24f83d61f9a28861283"
+  },
+  "rapids-shrub": {
+    "kind": "prop",
+    "model": "assets/Shrub_A.glb",
+    "sha256": "2b4ab191e4cd8910a26200f7bdb906e6ba567b21501134004131a975d1697747"
+  },
+  "camper": {
+    "kind": "actor",
+    "sha256": "940444190abb1f3731675678277e9c3f27be1783966987f0a02ccd9fd1405193",
+    "model": "assets/camper.glb",
+    "clips": {
+      "walk": {
+        "path": "assets/Camper-Walking.animation.json",
+        "source": "assets/Walking.fbx",
+        "root": "Hips.position",
+        "metres": 1.497394218,
+        "sourceSha256": "22c8b1870c39386f5240d800f320218929335e19c372b3557d538285a1a8bf64",
+        "clipSha256": "b132d157ea3fa1c19902a08212d76df534147a82e7da62c219be9e08a5a2aefb"
+      },
+      "run": {
+        "embedded": "Run"
+      }
+    }
+  },
+  "grizzly": {
+    "kind": "actor",
+    "sha256": "47b331679982f70664990e96de35a781e833645813c061ad9315257e20eba99a",
+    "model": "assets/Shayne-Cub-Actions.glb",
+    "clips": {
+      "idle": {
+        "embedded": "Cub | Idle variation"
+      },
+      "startle": {
+        "embedded": "Cub | Startle"
+      },
+      "lope": {
+        "embedded": "Cub | Grounded lope",
+        "root": "Cub_Run_Root.position",
+        "metres": 5.1475
+      }
+    }
+  },
+  "squirrel": {
+    "kind": "actor",
+    "sha256": "66a7a77c166fd0362ff3c9020dc36dc3eb01594c609616208180adf702869891",
+    "model": "assets/squirrel_animation_by_kalamona_original.glb",
+    "clips": {
+      "Take 001": {
+        "embedded": "Take 001"
+      }
+    },
+    "credit": {
+      "author": "MUD (https://sketchfab.com/Mud1667)",
+      "source": "https://sketchfab.com/3d-models/squirrel-animation-by-kalamona-original-35379fcd66104b21a73cd1ed2dd0bd45",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+    }
+  },
+  "rabbit": {
+    "kind": "actor",
+    "sha256": "6fa69d096723b407bc59e1474b805de7c1dc6461fdc14b4dbc3b3bd5b3a0d4bd",
+    "model": "assets/rabbit_rigged.glb",
+    "clips": {
+      "Take 001": {
+        "embedded": "Take 001"
+      }
+    },
+    "credit": {
+      "author": "FourthGreen (https://sketchfab.com/FourthGreen)",
+      "source": "https://sketchfab.com/3d-models/rabbit-rigged-e7213589744d436b9d96e2dbb31198a5",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+    }
+  },
+  "eurasian-robin": {
+    "kind": "actor",
+    "sha256": "243c90e41eccd902562f9e5f8c0cc6dba0b3903cb6db4c13a9f57c29cf394ec5",
+    "model": "assets/eurasian_robin__free_download.glb",
+    "clips": {
+      "Bird|land_idle_A1": {
+        "embedded": "Bird|land_idle_A1"
+      },
+      "Bird|land_hop_start": {
+        "embedded": "Bird|land_hop_start"
+      },
+      "Bird|land_hop_1": {
+        "embedded": "Bird|land_hop_1"
+      },
+      "Bird|land_hop_end": {
+        "embedded": "Bird|land_hop_end"
+      },
+      "Bird|land_idle_A2": {
+        "embedded": "Bird|land_idle_A2"
+      },
+      "Bird|land_fly_start_A": {
+        "embedded": "Bird|land_fly_start_A"
+      },
+      "Bird|air_fly_A2": {
+        "embedded": "Bird|air_fly_A2"
+      },
+      "Bird|air_fly_revolve_A0": {
+        "embedded": "Bird|air_fly_revolve_A0"
+      },
+      "Bird|air_fly_A0": {
+        "embedded": "Bird|air_fly_A0"
+      },
+      "Bird|air_fly_A1": {
+        "embedded": "Bird|air_fly_A1"
+      },
+      "Bird|land_fly_end_A": {
+        "embedded": "Bird|land_fly_end_A"
+      },
+      "Bird|land_idle_A0": {
+        "embedded": "Bird|land_idle_A0"
+      }
+    },
+    "credit": {
+      "author": "Nestaeric (https://sketchfab.com/Nestaeric)",
+      "source": "https://sketchfab.com/3d-models/eurasian-robin-free-download-1fe1c2ba2c854eaca7703cce3c296b57",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+    }
+  },
+  "golden-eagle": {
+    "kind": "actor",
+    "sha256": "69aa89d6a3ceee230484de97a891f6c9d2c94480bb948c11d33a78e9fd792506",
+    "model": "assets/golden_eagle_rigged_flying.glb",
+    "clips": {
+      "Fly": {
+        "embedded": "Fly"
+      },
+      "Glide": {
+        "embedded": "Glide"
+      }
+    },
+    "credit": {
+      "author": null,
+      "source": null,
+      "license": null
+    }
+  }
+}
