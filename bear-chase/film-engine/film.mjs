@@ -1,3 +1,5 @@
+import {seasonFor} from './seasons.mjs'
+import {measureSoles} from './snow-gait.mjs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
@@ -13,13 +15,16 @@ import {chromium} from 'playwright'
 import {simulate} from './simulator.mjs'
 import {resolveClip} from './animation.mjs'
 const home=path.dirname(fileURLToPath(import.meta.url))
-const [command,input,output]=process.argv.slice(2)
+const [command,input,arg]=process.argv.slice(2)
+const season=['check','still'].includes(command)&&arg?.startsWith('--season=')?arg.slice(9):undefined
+const output=season===undefined?arg:undefined
 if(!['check','preview','still','proof','render'].includes(command)||!input||
    (['preview','render'].includes(command)?!output:!!output))
   throw Error('Usage: film check|still|proof scene.json | preview scene.json film.html | render scene.json film.mp4')
 if(output && path.extname(output)!==(command==='preview'?'.html':'.mp4'))throw Error('Expected .html preview or .mp4 render')
 const readJson=async p=>JSON.parse(await fs.readFile(p,'utf8'))
 const shot=await readJson(input)
+seasonFor(shot,season)
 const regPath=shot.library?path.resolve(path.dirname(input),shot.library):path.join(home,'library.json')
 const registry=await readJson(regPath), library={}
 const readAsset=p=>fs.readFile(path.resolve(path.dirname(regPath),p))
@@ -78,7 +83,7 @@ for(const [i,cue] of (shot.cues??[]).entries()){
   if(cue.do==='move')requireValue(Array.isArray(cue.to)&&cue.to.length===3&&cue.to.every(Number.isFinite),'Cue '+i+' has invalid destination')
 }
 if(problems.length)throw Error('Scene preflight failed:\n - '+problems.join('\n - '))
-const inputs={}
+const inputs={},soles={}
 for(const entity of [...shot.actors,...(shot.props??[]),...sceneryAssets.map(asset=>({id:asset,asset}))]){
   const asset=registry[entity.asset]
   if(!asset)throw Error('Missing library asset for '+entity.id+': '+entity.asset)
@@ -116,6 +121,9 @@ for(const entity of [...shot.actors,...(shot.props??[]),...sceneryAssets.map(ass
     }
     const clip=resolveClip(model,spec,external)
     mixer.clipAction(clip).play();mixer.update(clip.duration*.37);mixer.stopAllAction()
+    if(shot.forest?.season==='winter'&&spec.metres&&entity.asset==='camper'){
+      soles[name]=measureSoles(model.scene,clip)
+    }
     clips[name]={...spec,external,duration:clip.duration}
   }
   library[entity.asset]={clips,boneNames,bytes:command==='check'?undefined:bytes.toString('base64')}
@@ -127,7 +135,12 @@ for(const actor of shot.actors){
   }
   actor.strides=Object.fromEntries(Object.entries(clips).filter(([,c])=>c.metres).map(([name,c])=>[name,{metres:c.metres*(actor.scale??1),seconds:c.duration}]))
 }
-const sim=await simulate(shot)
+const sim=await simulate(shot,soles)
+if(sim.snow&&command==='check'){
+  if(sim.snow.arrival===null)throw Error('Snow traversal did not reach the planned stop')
+  const {measureSnow}=await import('./snow-bench.mjs')
+  console.log('Snow CPU benchmark (no rendering)',measureSnow(sim.snow))
+}
 const plan=planReview(shot,sim)
 for(const expected of shot.expect??[]){
   const event=sim.events.find(e=>e.type===expected.type&&(!expected.actors||expected.actors.every(id=>e.pair?.includes(id)||e.actor===id)))
@@ -139,7 +152,7 @@ if(command!=='check'){
   const bundle=await build({entryPoints:[path.join(home,'viewer.mjs')],bundle:true,write:false,minify:true,platform:'browser',format:'iife'})
   const html='<!doctype html><meta charset=utf-8><title>Film preview</title><style>body{margin:0;background:#171a19;display:grid;place-items:center;height:100vh}canvas{max-height:100vh;max-width:100vw;object-fit:contain}</style><body><script type="application/json" id="film">'+JSON.stringify({shot,library,sim}).replaceAll('<','\\u003c')+'</script><script>'+bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>'
   const key=await fingerprint(html,plan)
-  const reviewDir=path.resolve(path.dirname(input),'out',path.basename(input,'.json'))
+  const reviewDir=path.resolve(path.dirname(input),'out',path.basename(input,'.json')+(season?'-'+season:''))
   const gate=reviewGate(reviewDir,key,plan)
   if(command==='proof'||command==='render')await gate.verify('look')
   if(command==='render')await gate.verify('motion')

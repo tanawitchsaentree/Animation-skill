@@ -46,3 +46,19 @@ test('standing projection rejects both the old tight camera and excessive distan
     assert.throws(()=>planReview(shot,sim),/standing height/)
   }
 })
+
+test('season changes preserve lens, terrain seed and actor bindings',async()=>{
+  const {seasonFor}=await import('./seasons.mjs')
+  const original=JSON.parse(await readFile(new URL('lost.json',import.meta.url)))
+  for(const name of ['spring','summer','autumn','winter']){
+    const shot=structuredClone(original)
+    seasonFor(shot,name)
+    assert.equal(shot.forest.season,name)
+    assert.equal(shot.forest.seed,original.forest.seed)
+    assert.deepEqual(shot.camera,original.camera)
+    assert.deepEqual(shot.actors,original.actors)
+    if(name==='summer')assert.deepEqual(shot.lighting,original.lighting)
+  }
+  assert.throws(()=>seasonFor(original,'wintr'),/Choose/)
+  assert.throws(()=>seasonFor({},'winter'),/forest/)
+})

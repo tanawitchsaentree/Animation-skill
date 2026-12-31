@@ -136,6 +136,7 @@
       "at": 3.73,
       "actor": "hiker",
       "do": "stop",
+      "waitForSnowArrival": true,
       "clip": "scan"
     },
     {
@@ -146,7 +147,9 @@
     }
   ],
   "forest": {
-    "seed": 459
+    "seed": 459,
+    "season": "summer",
+    "snowDepth": 0.19
   },
   "lines": [
     [

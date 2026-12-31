@@ -66,7 +66,7 @@ async function start(){
     const head=actor.gaze?obj.getObjectByName(actor.gaze.bone):null
     actors.set(actor.id,{pivot,mixer,actions,look:actor.gaze,head,baseHead:head?.quaternion.clone()})
   }
-  const drawForest=shot.forest?setupForest(scene,models,renderer,camera,shot,actors,sun):null
+  const drawForest=shot.forest?setupForest(scene,models,renderer,camera,shot,actors,sun,sim):null
   const viewAxis=new T.Vector3(), aimRotation=new T.Quaternion(), parentRotation=new T.Quaternion()
   function draw(frame){
     const i=Math.min(sim.frames.length-1,Math.max(0,frame))

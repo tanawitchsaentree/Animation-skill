@@ -1,10 +1,15 @@
+import {Snowpack,travel} from './snowpack.mjs'
+import {stepInSnow} from './snow-gait.mjs'
 import * as T from 'three'
 import R from '@dimforge/rapier3d-compat'
 import {init, NavMeshQuery} from '@recast-navigation/core'
 import {generateSoloNavMesh} from '@recast-navigation/generators'
 
 const v = xyz => new T.Vector3(...xyz)
-export async function simulate(shot) {
+export async function simulate(shot,soles={}) {
+  const pack=shot.forest?.season==='winter'?new Snowpack(shot.forest.snowDepth??.19):null
+  const stamps=[]
+  let arrival=null
   await Promise.all([init(), R.init()])
   const world = new R.World({x:0, y:-9.81, z:0})
   const events = new R.EventQueue(true)
@@ -68,12 +73,14 @@ export async function simulate(shot) {
       const t=tick*dt
       shot.cues.forEach((cue,i)=>{
         if(fired.has(i))return
+        if(pack&&cue.waitForSnowArrival&&cue.do==='stop'&&actors.get(cue.actor).path.length)return
         if(cue.onContact ? contact.has([cue.actor,cue.onContact].sort().join('|')) : t>=cue.at)execute(cue,t,i)
       })
       contact.clear()
       for(const actor of actors.values()){
         const start=v3(actor.body.translation()), next=start.clone()
-        let budget=actor.speed*dt
+        const gait=pack&&actor.path.length?travel(pack,start.x,start.z,actor.yaw):null
+        let budget=actor.speed*dt*(gait?.speed??1)
         while(actor.path.length && budget>0){
           const delta=actor.path[0].clone().sub(next)
           // Recast reports the top of the occupied voxel. Keep feet on the stage surface.
@@ -90,7 +97,13 @@ export async function simulate(shot) {
         if((!shot.forest||Math.hypot(requested.x,requested.z)>.001)&&Math.hypot(actual.x,actual.z)>1e-5)actor.yaw=Math.atan2(actual.x,actual.z)
         actor.body.setNextKinematicTranslation(start.add(actual))
         const stride=actor.strides?.[actor.action]
-        actor.phase+=stride?Math.hypot(actual.x,actual.z)/stride.metres*stride.seconds:dt
+        actor.phase+=stride?Math.hypot(actual.x,actual.z)/(stride.metres*(gait?.stride??1))*stride.seconds:dt
+        actor.feet=null
+        if(gait&&stride){
+          if(!soles[actor.action])throw Error('Missing snow foot binding for '+actor.action)
+          stepInSnow(actor,start,soles[actor.action],gait,pack,stamps,tick)
+          if(!actor.path.length)arrival=t
+        }
       }
       world.step(events)
       events.drainCollisionEvents((a,b,started)=>{
@@ -99,10 +112,10 @@ export async function simulate(shot) {
         contact.add(pair.join('|'));log.push({type:'contact',pair,time:t})
       })
       if(tick%2===0)frames.push(Object.fromEntries([...actors].map(([id,a])=>[id,{
-        position:v3(a.body.translation()).toArray(),yaw:a.yaw,action:a.action,phase:a.phase
+        position:v3(a.body.translation()).toArray(),yaw:a.yaw,action:a.action,phase:a.phase,...(a.feet?{feet:a.feet}:{})
       }])))
     }
     for(const [i,c] of shot.cues.entries())if(!fired.has(i)&&!c.optional)throw Error('Required cue did not fire: '+i)
-    return {fps:30,frames,events:log}
+    return {fps:30,frames,events:log,...(pack?{snow:{stamps,arrival,depth:pack.depth,bytes:pack.tiles.size*64*64*4}}:{})}
   } finally {query?.destroy();navMesh?.destroy();events.free();world.free()}
 }

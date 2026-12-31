@@ -1,8 +1,13 @@
+import {snowMesh} from './snow-mesh.mjs'
+import {depthAt} from './snowpack.mjs'
+import {fallingSnow,snowSurface,frost} from './snow.mjs'
 import {sunlitForest} from './forest-light.mjs'
 import * as T from 'three'
 import {spruceSpray, texturedTerrain, stoneGeometry, rng} from './rapids.mjs'
 
-function forest(scene,models,seed){
+function forest(scene,models,seed,season,depth){
+  const cold=season==='winter', fall=season==='autumn', spring=season==='spring'
+  const weatherRandom=rng(seed+55)
   const random=rng(seed), pick=(a,b)=>a+(b-a)*random(),o=new T.Object3D()
   const trail=(x,z)=>Math.abs(Math.abs(x+.26*Math.sin(z*1.1))-(z>0?z*.85:Math.max(0,-z-5)*.26))
   const hill=(x,z)=>T.MathUtils.smoothstep(trail(x,z),.74,4.6)*(.36+.19*Math.sin(x*2+z)+.12*Math.cos(z*3)+Math.abs(x)*.095)+Math.max(0,-z-6)*.12
@@ -10,7 +15,8 @@ function forest(scene,models,seed){
   const p=g.attributes.position, colors=[]
   for(let i=0;i<p.count;i++){
     let x=p.getX(i),z=p.getZ(i)
-    p.setY(i,hill(x,z)-.024+random()*.024)
+    const drift=cold?depthAt(x,z,depth)+T.MathUtils.smoothstep(trail(x,z),.28,1.28)*(.17+.046*Math.sin(2*x+z)+.028*Math.cos(3*z-x)):0
+    p.setY(i,hill(x,z)-.024+random()*.024+drift)
     colors.push(1,1,1)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
@@ -23,6 +29,16 @@ function forest(scene,models,seed){
       vec3 dirt=mix(vec3(.13,.064,.028),vec3(.45,.28,.13),pits*.62+grit*.38);
       diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.94,1.26,.88),dirt,path);
       relief=(pits-.49)`)
+  }
+  if(cold)snowSurface(soil,false)
+  if(spring||fall){
+    const base=soil.onBeforeCompile
+    soil.onBeforeCompile=shader=>{
+      base(shader)
+      shader.fragmentShader=shader.fragmentShader.replace('relief=(pits-.49)',`
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*${fall?'vec3(1.64,.81,.57)':'vec3(.90,1.68,.83)'},1.-path);
+        relief=(pits-.49)`)
+    }
   }
   const floor=new T.Mesh(g,soil);floor.receiveShadow=true;scene.add(floor)
   function batch(geo,mat,count){
@@ -41,8 +57,10 @@ function forest(scene,models,seed){
     points.setXYZ(i,x,-.23*x+.11*x*x+.28*z,z)
   }
   twig.computeVertexNormals()
-  const branch=batch(twig,new T.MeshStandardMaterial({map:spruceSpray(random),alphaTest:.28,side:T.DoubleSide}),29000)
-  const rock=batch(stoneGeometry(2),texturedTerrain('stone'),3000)
+  const needles=spruceSpray(random)
+  const branch=batch(twig,new T.MeshStandardMaterial({map:cold?frost(needles,weatherRandom):needles,alphaTest:.28,side:T.DoubleSide}),29000)
+  const stone=texturedTerrain('stone')
+  const rock=batch(stoneGeometry(2),cold?snowSurface(stone,true):stone,3000)
   const leaf=batch(new T.ConeGeometry(.059,1,3).translate(0,.5,0),new T.MeshStandardMaterial({side:T.DoubleSide}),65000)
   for(let i=0;i<420;i++){
     let x=pick(-18,18),z=pick(-39,17)
@@ -52,7 +70,9 @@ function forest(scene,models,seed){
     const tint=new T.Color().setHSL(pick(.16,.33),.40,pick(.51,.91))
     for(let j=0;j<66;j++){
       const u=j/66,L=h*(1-u*.87)*pick(.15,.26)
-      branch(x,y+h*(.28+.72*u),z,L,L,L*.74,j*2.4+random()*.3,pick(-.44,.54),pick(-.24,.12)+u*.2,tint)
+      const yaw=j*2.4+random()*.3,tilt=pick(-.44,.54),roll=pick(-.24,.12)+u*.2-(cold?.095:0)
+      const by=y+h*(.28+.72*u)
+      branch(x,by,z,L,L,L*.74,yaw,tilt,roll,cold?new T.Color().setScalar(.53+.47*weatherRandom()):tint)
     }
   }
   for(let i=0;i<2900;i++){
@@ -64,7 +84,46 @@ function forest(scene,models,seed){
     const x=pick(-10,10),z=pick(-17,17)
     if(trail(x,z)<pick(.42,1.2))continue
     let h=pick(.03,.29),c=new T.Color().setHSL(pick(.125,.29),.51,pick(.14,.45))
+    if(cold)h*=.47
+    if(fall)c.setHSL(.06+.07*weatherRandom(),.68,.36)
+    if(spring)c.setHSL(.21+.1*weatherRandom(),.64,.38)
     for(let j=0;j<8;j++)leaf(x,hill(x,z)-.04,z,h,h*pick(.72,1.5),h,j*.79,random()*.12,pick(.1,1.33),c)
+  }
+  if(spring||fall){
+    // Small deciduous trees carry blossom or autumn leaves. Keep evergreen needles green.
+    const stems=batch(new T.CylinderGeometry(.28,1,1,6),new T.MeshStandardMaterial({color:0x775e43}),600)
+    const foliage=batch(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({roughness:.88}),76000)
+    const groves=[[-4.4,-2.3,4.7],[3.5,-5.3,4.2],[-3.1,-9,5.8],[5.9,1.4,5.2],[-5,2.3,3.6],[2.2,5.7,2.9],[-2.9,-15,5.7],[5,-12,4.1],[7.7,-2.3,4.3]]
+    for(const [x,z,h] of groves){
+      const y=hill(x,z)
+      stems(x,y+h*.42,z,.082,h*.91,.082,0,0,0,0xffffff)
+      const hue=fall?.028+.076*weatherRandom():.186+.075*weatherRandom()
+      for(let k=0;k<24;k++){
+        const angle=k*2.4,u=k/24,length=h*(.15+.14*weatherRandom())*(1-.6*u)
+        const base=y+h*(.35+u*.49),dy=length*.64
+        const dx=Math.cos(angle)*length,dz=-Math.sin(angle)*length
+        stems(x+dx/2,base+dy/2,z+dz/2,.022,Math.hypot(length,dy),.022,angle,0,-1,0xffffff)
+        for(let j=0;j<315;j++){
+          const a=weatherRandom()*6.28,r=h*.135*Math.sqrt(weatherRandom())
+          const c=new T.Color().setHSL(hue+.037*weatherRandom(),fall?.88:.64,.27+weatherRandom()*.37)
+          if(spring&&weatherRandom()<.095)c.set(0xffe2df)
+          foliage(x+dx+r*Math.sin(a),base+dy+(weatherRandom()-.5)*h*.15,z+dz+r*Math.cos(a),.078,.018,.055,a,weatherRandom(),weatherRandom(),c)
+        }
+      }
+    }
+    const scatter=batch(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:.94}),18000)
+    for(let i=0;i<(fall?13000:3400);i++){
+      const x=weatherRandom()*21-10,z=weatherRandom()*30-17
+      if(trail(x,z)<.78&&(!fall||weatherRandom()<.84))continue
+      const y=hill(x,z),angle=weatherRandom()*6.28
+      if(fall){
+        const c=new T.Color().setHSL(.022+.107*weatherRandom(),.83,.32+.24*weatherRandom())
+        scatter(x,y+.012,z,.048,.009,.026,angle,.24,.12,c)
+      }else{
+        const c=[0xffe37c,0xf8f3fd,0xce9efe][i%3]
+        for(let k=0;k<4;k++)scatter(x+.08*Math.sin(k*2),y+.095+.08*weatherRandom(),z+.09*Math.cos(k),.025,.019,.027,angle,0,0,c)
+      }
+    }
   }
   for(let i=0;i<27;i++){
     const x=pick(-9,9),z=pick(-10,13)
@@ -72,21 +131,25 @@ function forest(scene,models,seed){
   }
 }
 
-export function setupForest(scene,models,renderer,camera,shot,actors,sun){
+export function setupForest(scene,models,renderer,camera,shot,actors,sun,sim){
   const {width:w,height:h}=shot.camera
+  const season=shot.forest.season,cold=season==='winter'
+  const snow=cold?fallingSnow(shot.forest.seed,w,h):null
+  const tracks=cold?snowMesh(scene,sim.snow):null
+  let winterSet
   const canvas=document.createElement('canvas')
   canvas.width=w;canvas.height=h
   renderer.domElement.replaceWith(canvas)
   const ctx=canvas.getContext('2d',{alpha:false})
   const {pivot}=actors.get('hiker'),obj=pivot.children[0]
   const set=new T.Scene()
-  set.background=scene.background;set.fog=new T.FogExp2(new T.Color(0xe5dac0),.0075)
+  set.background=scene.background;set.fog=new T.FogExp2(new T.Color(cold?0xc1d7ec:0xe5dac0),cold?.008:.0075)
   for(const child of scene.children)if(child.isLight)set.add(child.clone())
   const key=set.children.find(c=>c.isDirectionalLight)
   Object.assign(key.shadow.camera,{left:-22,right:22,top:22,bottom:-22})
   key.shadow.radius=5.5
   key.shadow.camera.updateProjectionMatrix()
-  forest(set,models,shot.forest.seed)
+  forest(set,models,shot.forest.seed,season,sim.snow?.depth)
   scene.background=null;scene.fog=null
   sun.shadow.mapSize.set(512,512)
   Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5})
@@ -96,6 +159,7 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun){
   sun.shadow.radius=3.2
   scene.add(new T.DirectionalLight(0xffefd3,2.4))
   const ground=new T.Mesh(new T.PlaneGeometry(28,28).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.56}))
+  if(cold)ground.position.y=sim.snow.depth+.024
   ground.receiveShadow=true;scene.add(ground)
   const phone=models.get('trail-phone').scene, whistle=models.get('trail-whistle').scene
   scene.add(phone,whistle)
@@ -117,12 +181,12 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun){
     if(!cache.has(view)){
       renderer.shadowMap.type=T.PCFShadowMap
       renderer.setSize(w,h,false)
-      sunlitForest(renderer,set,camera,key,shot.lighting.scatter??0)
+      winterSet=sunlitForest(renderer,set,camera,key,shot.lighting.scatter??0,cold)
       const bg=document.createElement('canvas');bg.width=w;bg.height=h
       const b=bg.getContext('2d')
       b.drawImage(renderer.domElement,0,0)
       const grad=b.createLinearGradient(0,0,0,h)
-      grad.addColorStop(0,'#ffedc259');grad.addColorStop(.36,'#ffedc200')
+      grad.addColorStop(0,cold?'#d4eaff65':'#ffedc259');grad.addColorStop(.36,'#ffedc200')
       grad.addColorStop(.58,'#04182500');grad.addColorStop(1,'#0923314a')
       b.fillStyle=grad;b.fillRect(0,0,w,h)
       // Diffuse bright highlights gently into the adjacent shade.
@@ -130,7 +194,7 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun){
       const bloom=glow.getContext('2d')
       bloom.filter='brightness(80%) contrast(220%) blur(12px)'
       bloom.drawImage(bg,0,0)
-      b.save();b.globalCompositeOperation='screen';b.globalAlpha=.21
+      b.save();b.globalCompositeOperation='screen';b.globalAlpha=cold?.07:.21
       b.drawImage(glow,0,0);b.restore()
       // Tilted focus band. Keep the fork and entire approach sharp.
       const soft=document.createElement('canvas');soft.width=w;soft.height=h
@@ -144,10 +208,12 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun){
     }
     ctx.drawImage(cache.get(view),0,0)
 
+    if(tracks)tracks(camera,winterSet.texture,t)
+    if(snow)snow(renderer,camera,ctx,winterSet.depthTexture,t)
     const window=(a,b)=>smooth(t,a,a+.66)*(1-smooth(t,b-.65,b))
     const check=window(12.15,22.9),call=window(25,32.15),blow=window(34.7,37.8)
     // Turn through pelvis and spine with the feet anchored to the capture.
-    const scan=.69*window(4.05,6.74)-.68*window(7,10.55)
+    const scan=.69*window(Math.max(4.05,(sim.snow?.arrival??0)+.43),6.94)-.68*window(7,10.55)
     const yaw=scan+.46*check-.23*call+.32*blow
     const hips=bone('Hips')
     function reach(from,mid,end,target,pole){
@@ -160,6 +226,26 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun){
         .multiplyScalar(Math.sqrt(Math.max(0,l1*l1-along*along))).addScaledVector(axis,along)
       aim(from,mid,pole.toArray())
       aim(mid,end,target.clone().sub(pos(bone(mid))).toArray())
+    }
+    if(cold){
+      const state=sim.frames[Math.round(t*sim.fps)].hiker
+      const depth=sim.snow.depth
+      const sink=depth*.26
+      pivot.position.y+=sink
+      if(state.feet){
+        const effort=depth/.34
+        hips.position.y-=effort*4.2
+        bone('Spine01').rotateX(.24*effort)
+        for(const [k,side] of ['Left','Right'].entries()){
+          const ankle=bone(side+'Foot')
+          const orientation=ankle.getWorldQuaternion(new T.Quaternion())
+          const [x,y,z]=state.feet[k]
+          const target=new T.Vector3(x,y+sink-.045,z)
+          const pole=new T.Vector3(side==='Left'?.21:-.21,0,1).applyQuaternion(pivot.quaternion)
+          reach(side+'UpLeg',side+'Leg',side+'Foot',target,pole)
+          ankle.quaternion.copy(ankle.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(orientation))
+        }
+      }
     }
     if(Math.abs(yaw)>.0001){
       const feet=['Left','Right'].map(side=>[side,pos(bone(side+'Foot')),bone(side+'Foot').getWorldQuaternion(new T.Quaternion())])
@@ -198,10 +284,14 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun){
     const [sx,sy]=project(pivot.position.clone())
     const ox=Math.floor(sx-160),oy=Math.floor(sy-290)
     camera.setViewOffset(w,h,ox,oy,390,390)
-    if(renderer.domElement.width!==390)renderer.setSize(390,390,false)
+    if(cold)renderer.setViewport(0,0,390,390)
+    else if(renderer.domElement.width!==390)renderer.setSize(390,390,false)
     renderer.render(scene,camera)
-    ctx.drawImage(renderer.domElement,ox,oy)
-    for(let j=0;j<96;j++){
+    if(cold){
+      ctx.drawImage(renderer.domElement,0,h-390,390,390,ox,oy,390,390)
+      renderer.setViewport(0,0,w,h)
+    }else ctx.drawImage(renderer.domElement,ox,oy)
+    if(!cold)for(let j=0;j<96;j++){
       const a=(Math.sin(j*367.23)*.5+.5)*w+21*Math.sin(t*.55+j)
       const b=(j*163.37+t*(4+j%8))%h
       ctx.fillStyle='rgba(255,233,170,'+(.19+.18*Math.sin(t+j))+')'

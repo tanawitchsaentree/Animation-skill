@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // The set and lens are fixed. Integrate direct sunlight through the trees once
 // for each camera, stopping at the visible surface instead of lighting through it.
-export function sunlitForest(renderer, scene, camera, sun, strength){
+export function sunlitForest(renderer, scene, camera, sun, strength, keepDepth=false){
   const {x:w,y:h}=renderer.getSize(new T.Vector2())
   const target=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:4})
   target.depthTexture=new T.DepthTexture(w,h)
@@ -54,5 +54,7 @@ export function sunlitForest(renderer, scene, camera, sun, strength){
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),material)
   quad.frustumCulled=false
   renderer.render(quad,new T.Camera())
-  quad.geometry.dispose();material.dispose();target.dispose()
+  quad.geometry.dispose();material.dispose()
+  if(keepDepth)return target
+  target.dispose()
 }

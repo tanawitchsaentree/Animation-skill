@@ -59,3 +59,41 @@ The preview is a self-contained local HTML file. It uses the same simulation fra
 Use `film-engine/salmon-rapids.json` for the river setup. The river runs toward positive Z. Salmon swimming upstream should move toward negative Z. The scene seed places the rocks, river gravel, and individual conifers. Needles are drawn onto branch cards and the trunks use bark textures from the CoopChampions asset library. The banks and rock materials layer soil, mineral, lichen, moss, and dampness. The fixed camera captures reflection and refraction views once. The water shader distorts these views with moving ripples, and separate layers carry white foam along the surface and throw droplets and mist up where the current breaks. The bear uses the library idle clip and a small downward head turn. The model is adapted from [Grizzly Bear by freddy1231](https://sketchfab.com/3d-models/grizzly-bear-95baabcbc8634f6dace4376767a6024e), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The rapids color pass uses the scene depth to separate the shaded foreground, the warm opening over the bear, and the wooded bend. Low mist is sampled along the camera rays so it follows the valley floor and catches light near the opening. The refraction pass measures the distance to the riverbed to tint deeper water and preserve the pebbles in shallower areas. The plunge pool accumulates a separate layer of churning foam.
+
+## Seasonal forest stills
+
+Set `forest.season` in lost.json to `spring`, `summer`, `autumn` or `winter`.
+Summer retains the approved sun. To compare stills without changing the scene,
+run from bear-chase:
+
+```sh
+npm run film -- still film-engine/lost.json --season=winter
+```
+
+The override saves the main still and the five-second comparison pose when
+present under film-engine/out/lost-winter. It leaves the original review alone.
+Keep season settings in the JSON for normal production. The same trail seed,
+hiker and lens are used in each season. Spring and autumn add seasonal
+understory, blossom or leaf litter. Winter uses a procedural snowpack, frosted
+pine sprays, depth-tested drifting flakes and deformable snow under the hiker. Snowfall itself does not progressively deepen the pack.
+
+### Snow interaction
+
+For the camper trail, choose `"forest":{"seed":459,"season":"winter","snowDepth":0.19}`.
+Depth is in metres (0 exclusive to 0.35 inclusive). The driver samples ankle and
+toe transforms from the bound camper walk and uses the traveled distance to
+select phase. Snow resistance shortens strides, reduces speed and raises the
+swing leg. A stop cue can opt into `"waitForSnowArrival":true` to let the route
+finish. Make sure later actions still fit after arrival.
+
+Height changes are sparse 1.28 m tiles at 2 cm spacing. Sole pressure compacts
+powder and pushes some to the rim. Toe sweeps and displaced volume drive scuffs
+and a fixed pool of 192 grains. Previously compacted routes have less resistance.
+The transient mesh is rebuilt from contact events on backward seeks. Memory
+grows with the area traversed. This model is tuned to a level collision stage
+and the camper's boots. It is a game approximation, not a granular solver.
+
+Run `npm run film -- check film-engine/lost.json --season=winter` for a CPU
+benchmark without rendering. Timings exclude GPU work, compositing and capture.
+Run `node --test film-engine/snow.test.mjs film-engine/lost.test.mjs` to check
+the field, contact replay, season settings and framing.
