@@ -12,6 +12,9 @@
   },
   "scripts": {
     "film": "node film-engine/film.mjs",
-    "film:test": "node --test film-engine/*.test.mjs && node film-engine/film.mjs check film-engine/walking-contact.json && node film-engine/film.mjs check film-engine/salmon-rapids.json"
+    "film:test": "node --test film-engine/*.test.mjs && node film-engine/film.mjs check film-engine/walking-contact.json && node film-engine/film.mjs check film-engine/salmon-rapids.json",
+    "studio": "node film-engine/film.mjs studio film-engine/ensemble.json out/Actor-Studio.html",
+    "studio:test": "node --test film-engine/director.test.mjs film-engine/lost.test.mjs film-engine/snow.test.mjs && node film-engine/film.mjs check film-engine/ensemble.json && node film-engine/film.mjs check film-engine/ensemble.json --season=winter",
+    "studio:smoke": "cd film-engine && node studio-smoke.mjs ../out/Actor-Studio.html"
   }
 }

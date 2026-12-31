@@ -17,6 +17,14 @@ the miniature section of docs/system.md and the skill below. On a fresh checkout
 2. Use check → still → inspect look → proof → inspect motion → render. Open the actual reference and media. Record specific visible evidence for every check. If playback is unavailable inspect extracted frames and disclose the remaining timing check. Leave unverified items pending. Fix failed work at source and regenerate. Never prefill passes, loosen tests, change pins to hide mismatches or export through a legacy script to bypass review.
 3. Report which artifacts you inspected and remaining differences. Only the user can designate a new benchmark. Salmon V5 is a working iteration. Use the supplied target for quality.
 
+## Reusable studio
+
+For a new story start with cast, beats and marks in bear-chase/film-engine/ensemble.json.
+Reuse actors, captured clips, props, sets and seasonal presets across episodes.
+Keep character IDs and episode timing out of shared renderer code. Prefer triggers
+on arrival or proximity for interaction. Each clone gets its own pose and actions.
+Read README.md, run the studio tests, and keep the offline starter small.
+
 ## New film runtime
 
 Start new clips with the [shared film engine](bear-chase/film-engine/README.md) and its JSON scene. Use the same shot file for check, preview and render. Bind library models, the user-selected animation and every visible vehicle before rendering. Drive paths with Recast Navigation, contacts with Rapier, performances with Three.js AnimationMixer, and cues with the JSON director. Inspect the shot at delivery size. Keep legacy render scripts for reproducing their existing cuts.

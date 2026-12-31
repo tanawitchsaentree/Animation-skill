@@ -1,0 +1,202 @@
+{
+  "duration": 16,
+  "systems": [
+    "recast-navigation",
+    "rapier-physics",
+    "three-renderer",
+    "animation-mixer",
+    "json-director"
+  ],
+  "review": {
+    "type": "environment",
+    "mustSee": [
+      "Two distinct coats and a greeting",
+      "Guide points to the right fork"
+    ],
+    "stillAt": 6.5,
+    "proofAt": 4,
+    "poseStills": [
+      1.5,
+      6.5,
+      9.5
+    ]
+  },
+  "camera": {
+    "position": [
+      -9,
+      20,
+      33
+    ],
+    "target": [
+      0,
+      0.65,
+      0
+    ],
+    "width": 720,
+    "height": 1280,
+    "fov": 34
+  },
+  "stage": [
+    {
+      "center": [
+        0,
+        -0.2,
+        0
+      ],
+      "size": [
+        20,
+        0.4,
+        22
+      ],
+      "visible": false
+    }
+  ],
+  "lighting": {
+    "sky": "#ffeac2",
+    "fog": 0.016,
+    "direction": [
+      -0.72,
+      1,
+      0.27
+    ],
+    "keyColor": "#ffe4ae",
+    "keyIntensity": 8.9,
+    "fillSky": "#cce6ff",
+    "fillGround": "#cab38e",
+    "fillIntensity": 2.1,
+    "scatter": 0.0028
+  },
+  "props": [
+    {
+      "id": "pine",
+      "asset": "rapids-pine-a",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "id": "radio",
+      "asset": "trail-phone",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "owner": "guide"
+    },
+    {
+      "id": "signal",
+      "owner": "guide",
+      "asset": "trail-whistle",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "forest": {
+    "seed": 459,
+    "season": "summer",
+    "snowDepth": 0.19
+  },
+  "cast": [
+    {
+      "id": "guide",
+      "template": "camper",
+      "position": [
+        1.2,
+        0.018,
+        0.6
+      ],
+      "yaw": -1.9,
+      "coat": "#ffae26"
+    },
+    {
+      "id": "guest",
+      "clone": "guide",
+      "position": [
+        -0.55,
+        0.018,
+        -4.3
+      ],
+      "yaw": 0,
+      "coat": "#ff3430"
+    }
+  ],
+  "marks": {
+    "meeting": [
+      -0.65,
+      0,
+      0.04
+    ],
+    "exit": [
+      3,
+      0,
+      3
+    ]
+  },
+  "beats": [
+    {
+      "id": "approach",
+      "actor": "guest",
+      "action": "walk",
+      "target": "meeting",
+      "at": 0.2
+    },
+    {
+      "id": "welcome",
+      "actor": "guide",
+      "action": "wave",
+      "target": "guest",
+      "duration": 2,
+      "near": "guest",
+      "range": 4.2,
+      "delay": 0.23
+    },
+    {
+      "id": "notice",
+      "actor": "guest",
+      "action": "look",
+      "target": "guide",
+      "after": "approach",
+      "duration": 1.6
+    },
+    {
+      "id": "show",
+      "actor": "guide",
+      "action": "point",
+      "target": "exit",
+      "after": "notice",
+      "duration": 3.5
+    },
+    {
+      "id": "agree",
+      "actor": "guest",
+      "action": "nod",
+      "target": "exit",
+      "after": "notice",
+      "delay": 0.6,
+      "duration": 2.1
+    },
+    {
+      "id": "report",
+      "actor": "guide",
+      "action": "call",
+      "after": "show",
+      "delay": 0.2,
+      "duration": 3
+    },
+    {
+      "id": "search",
+      "actor": "guest",
+      "action": "play",
+      "clip": "scan",
+      "after": "agree",
+      "duration": 3
+    }
+  ],
+  "title": "ทางแยก • ช่วยคนหลงทาง"
+}

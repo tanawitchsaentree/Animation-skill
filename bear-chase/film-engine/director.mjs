@@ -1,0 +1,87 @@
+// Compile a reusable cast and beat sheet into the same shot the film engine checks.
+export const gestures=['look','point','wave','nod','call','read','whistle']
+export const templates={
+  camper:{asset:'camper',initial:'stand',height:1.75,radius:.31,framing:'miniature-human'},
+  grizzly:{asset:'grizzly',initial:'idle',height:1.1,radius:.42}
+}
+const point=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)
+const valid=s=>typeof s==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,47}$/.test(s)&&!(s in Object.prototype)
+export function direct(source){
+  if(!source.cast)return source
+  const {cast,beats,marks={},...shot}=structuredClone(source)
+  if(!Array.isArray(cast)||!cast.length||!Array.isArray(beats))throw Error('Need cast and beats')
+  const ids=new Map(),preceding=new Set(),bindings={}
+  shot.actors=cast.map((role,i)=>{
+    const preset=role.clone?ids.get(role.clone):templates[role.template]
+    if(!preset||!valid(role.id)||ids.has(role.id)||!point(role.position))throw Error('Invalid cast member '+role.id)
+    const actor={...preset,...role,offset:role.offset??i*.53}
+    delete actor.clone
+    if(!valid(actor.asset)||!(actor.height>0&&actor.radius>0&&actor.radius<actor.height/2))throw Error('Invalid rig '+role.id)
+    ids.set(role.id,actor);bindings[role.id]=actor.asset
+    return actor
+  })
+  for(const p of shot.props??[]){
+    if(!valid(p.id)||ids.has(p.id)||!point(p.position))throw Error('Invalid prop '+p.id)
+    bindings[p.id]=p.asset;ids.set(p.id,p)
+  }
+  for(const p of shot.props??[])if(p.owner&&!shot.actors.some(a=>a.id===p.owner))throw Error('Missing prop owner '+p.owner)
+  for(const [id,pos] of Object.entries(marks)){
+    if(!valid(id)||ids.has(id)||!point(pos))throw Error('Invalid mark '+id)
+  }
+  shot.review.bindings=bindings
+  shot.directed=true
+  shot.cues=beats.map(b=>{
+    const spec=ids.get(b.actor)
+    if(!shot.actors.includes(spec)||!valid(b.id)||preceding.has(b.id))throw Error('Unknown actor or invalid beat '+b.id)
+    if([b.at,b.after,b.near].filter(v=>v!=null).length!==1||
+      b.at!=null&&(!Number.isFinite(b.at)||b.at<0)||b.after!=null&&!preceding.has(b.after)||
+      b.near!=null&&(b.near===b.actor||!shot.actors.includes(ids.get(b.near))||!Number.isFinite(b.range)||b.range<=0))
+      throw Error('Use one valid trigger (at, after or near) for '+b.id)
+    if(!Number.isFinite(b.delay??0)||(b.delay??0)<0)throw Error('Invalid delay '+b.id)
+    const cue={actor:b.actor,beat:b.id,at:b.at??0,after:b.after,near:b.near,range:b.range,delay:b.delay??0}
+    preceding.add(b.id)
+    const target=marks[b.target]??ids.get(b.target)?.position
+    if(b.action==='walk'){
+      if(!point(marks[b.target])||!Number.isFinite(b.speed??1.38)||(b.speed??1.38)<=0)throw Error('Need a valid destination and speed for '+b.id)
+      return {...cue,do:'move',to:target,speed:b.speed??1.38,clip:b.clip??'walk',rest:spec.initial}
+    }
+    const duration=b.duration??2
+    if(!Number.isFinite(duration)||duration<=0)throw Error('Invalid duration '+b.id)
+    if(b.action==='play'){
+      if(!valid(b.clip))throw Error('Missing clip for '+b.id)
+      return {...cue,do:'play',clip:b.clip,duration,rest:spec.initial}
+    }
+    if(!gestures.includes(b.action)||spec.asset!=='camper')throw Error('Unsupported gesture '+b.action+' for '+spec.id)
+    if((['point','look'].includes(b.action)||b.target)&&(!point(target)||b.target===b.actor))throw Error('Missing gesture target '+b.id)
+    const item={read:'trail-phone',call:'trail-phone',whistle:'trail-whistle'}[b.action]
+    if(item&&!shot.props?.some(p=>p.asset===item&&p.owner===b.actor))throw Error('Bind '+item+' to '+b.actor)
+    return {...cue,do:'play',gesture:b.action,duration,focus:shot.actors.includes(ids.get(b.target))?b.target:target}
+  })
+  return shot
+}
+
+export function finishBeat(actor,t,completed,events){
+  const b=actor.beat
+  if(!b)return
+  if(b.do==='move'?actor.path.length>0:t+1e-7<actor.started+b.duration)return
+  completed.set(b.beat,t)
+  events.push({type:'finished',actor:actor.id,beat:b.beat,time:t})
+  if(b.rest){actor.action=b.rest;actor.phase=actor.offset??0}
+  actor.beat=null
+}
+
+export function updateFocus(actor,actors,dt){
+  const focus=actor.beat?.focus
+  let turn=0
+  if(focus){
+    const target=Array.isArray(focus)?{x:focus[0],z:focus[2]}:actors.get(focus)?.body.translation()
+    if(target){
+      const p=actor.body.translation(),d=Math.atan2(target.x-p.x,target.z-p.z)-actor.yaw
+      turn=Math.atan2(Math.sin(d),Math.cos(d))
+      const step=Math.sign(turn)*Math.min(Math.abs(turn),dt*2.8)
+      actor.yaw+=step
+      turn-=step
+    }
+  }
+  actor.headYaw=((actor.headYaw??0)*.78+.22*Math.max(-1,Math.min(1,turn)))
+}

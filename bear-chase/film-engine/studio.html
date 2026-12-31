@@ -1,0 +1,30 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ฉาก • Actor Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111815;color:#eff2e9;font:15px/1.55 system-ui,sans-serif}button,select,input,textarea,label.file{font:inherit;background:#23312b;color:inherit;border:1px solid #45584e;border-radius:7px;padding:.42rem .64rem;max-width:100%}button,label.file,select{cursor:pointer}button:hover,label.file:hover{border-color:#e0ffab}button:disabled{opacity:.45;cursor:default}button.go{background:#d7fc96;color:#192317;font-weight:700}header,footer,.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header{padding:14px 4vw;border-bottom:1px solid #34423b}header strong{font-size:21px;letter-spacing:.04em;margin-right:auto}em{font-style:normal;color:#d7fc96}.tag{font-size:11px;color:#a2b2a8;letter-spacing:.16em}main{display:grid;grid-template-columns:minmax(315px,37%) minmax(0,1fr);margin:auto;max-width:1530px}aside{position:sticky;top:0;align-self:start;padding:22px;background:#0d1210;min-height:90vh}section{padding:20px 4%}#screen{margin:auto;max-height:68vh;width:min(100%,38.25vh);aspect-ratio:9/16;background:#202b26;display:grid;place-items:center;overflow:hidden;border-radius:9px}canvas{width:100%;height:auto;display:block}#scrub{flex:1;accent-color:#d7fc96}#time{width:85px}aside .row{justify-content:center;margin-top:12px}h2{font-size:17px;font-weight:600;margin:18px 0 10px}p,small,summary{color:#b3c3b9}summary{cursor:pointer}#message{font-size:14px;overflow-wrap:anywhere}#cast>div,#beats>div,#marks>div{padding:9px 0;border-bottom:1px solid #324239;display:flex;gap:6px;align-items:center;flex-wrap:wrap}input[type=number]{width:78px}input[type=color]{padding:3px;height:37px}input[type=text]{width:118px}textarea{width:100%;font:13px/1.5 monospace;min-height:320px}footer{margin:22px 0}.id{display:inline-block;min-width:86px;font:13px monospace;color:#d7fc96}.remove{color:#e7af9c;margin-left:auto}.note{font-size:13px;margin:7px 0}#events{white-space:pre-line;max-height:180px;overflow:auto;font:13px/1.8 monospace;color:#d7fc96}.alert{color:#ffb5a2}#title{font-weight:bold;width:100%;font-size:19px;background:transparent;border:none;border-bottom:1px solid #384840;border-radius:0} @media(max-width:860px){main{display:block}aside{position:static;min-height:0}#screen{max-height:52vh;width:29.25vh}}
+</style>
+<header><strong><em>ฉาก</em> &nbsp; Actor Studio</strong><span class="tag">LOCAL • STILL REVIEW</span><label class="file">เปิดบท JSON<input id="upload" type="file" accept=".json" hidden></label><button id="save">บันทึกบท</button><button id="png" disabled>บันทึก PNG</button></header>
+<main><aside>
+<div id="screen"><span>เตรียมเวที…</span></div>
+<div class="row"><input aria-label="ตำแหน่งเวลา" id="scrub" type="range" min="0" step=".1"><input aria-label="วินาที" id="time" type="number" min="0" step=".1"><span>วิ</span><button class="go" id="draw">ตรวจภาพนิ่ง</button></div>
+<p id="message" role="status">กำลังโหลดเครื่องมือในไฟล์นี้</p>
+<details><summary>เวลาเกิดเหตุการณ์จริง</summary><div id="events"></div></details>
+</aside><section>
+<input id="title" aria-label="ชื่อเรื่อง">
+<h2>01　สถานที่</h2>
+<div class="row"><select id="set" aria-label="ฉาก"><option value="stage">ห้องซ้อม</option><option value="summer">ป่า • ฤดูร้อน</option><option value="spring">ป่า • ใบไม้ผลิ</option><option value="autumn">ป่า • ใบไม้ร่วง</option><option value="winter">ป่า • หิมะ</option></select><label id="depthLabel">หิมะ (ซม.) <input type="number" id="depth" min="1" max="35"></label><label>ความยาว (วิ) <input type="number" id="duration" min="3" max="120"></label></div>
+<h2>02　นักแสดง</h2><p class="note">เลือกสีเสื้อ ตำแหน่ง X / Z และท่าเริ่มต้น กดโคลนเพื่อใช้โมเดลเดิมอีกบท</p>
+<div id="cast"></div>
+<h2>03　จุดหมาย</h2><p class="note">กำหนดตำแหน่ง X / Z เป็นเมตร เลือกจุดเหล่านี้ในคิวเดินหรือชี้</p>
+<div id="marks"></div><button id="addMark">＋ เพิ่มจุด</button>
+<h2>04　พร็อพ</h2><p class="note">วางโมเดล GLB พร้อมพื้นผิวในไฟล์เดียว ปรับ X / Z ขนาด และมุมเป็นองศา ใช้โมเดลซ้ำได้</p>
+<div id="props"></div><label class="file">＋ นำเข้า GLB<input id="model" type="file" hidden accept=".glb"></label>
+<h2>05　คิวการแสดง</h2><p class="note">เริ่มตามเวลา รอให้คิวก่อนจบ หรือเมื่อนักแสดงเข้าใกล้ ช่องตัวเลขแรกคือเวลาเริ่มหรือเวลารอ ช่องถัดไปคือระยะเวลาหรือความเร็วเดิน</p>
+<div id="beats"></div>
+<footer><button id="add">＋ เพิ่มคิว</button><button id="empty">เรื่องใหม่</button><button id="reset">คืนบทตัวอย่าง</button></footer>
+<details id="advanced"><summary>แก้ไฟล์ฉากและพร็อพโดยตรง</summary><textarea id="source" spellcheck="false"></textarea><button id="apply">ใช้บทนี้</button></details>
+<p class="note">ภาพนิ่ง 720 × 1280 • ทำงานในเครื่อง • WebGL 2 • ข้อมูลจะอยู่ในหน้านี้จนกว่าจะบันทึกบท</p>
+<details><summary>เครดิตและสิทธิ์</summary><pre style="white-space:pre-wrap" id="credits"></pre></details>
+</section></main>
+<!--bundle-->
+</html>

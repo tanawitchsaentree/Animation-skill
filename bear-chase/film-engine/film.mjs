@@ -1,5 +1,7 @@
 import {seasonFor} from './seasons.mjs'
 import {measureSoles} from './snow-gait.mjs'
+import {decodeProp} from './project-props.mjs'
+import {direct} from './director.mjs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
@@ -18,16 +20,25 @@ const home=path.dirname(fileURLToPath(import.meta.url))
 const [command,input,arg]=process.argv.slice(2)
 const season=['check','still'].includes(command)&&arg?.startsWith('--season=')?arg.slice(9):undefined
 const output=season===undefined?arg:undefined
-if(!['check','preview','still','proof','render'].includes(command)||!input||
-   (['preview','render'].includes(command)?!output:!!output))
-  throw Error('Usage: film check|still|proof scene.json | preview scene.json film.html | render scene.json film.mp4')
-if(output && path.extname(output)!==(command==='preview'?'.html':'.mp4'))throw Error('Expected .html preview or .mp4 render')
+if(!['check','preview','still','proof','render','studio'].includes(command)||!input||
+   (['preview','render','studio'].includes(command)?!output:!!output))
+  throw Error('Usage: film check|still scene.json [--season=winter] | proof scene.json | studio|preview scene.json film.html | render scene.json film.mp4')
+if(output && path.extname(output)!==(command!=='render'?'.html':'.mp4'))throw Error('Expected .html preview or .mp4 render')
 const readJson=async p=>JSON.parse(await fs.readFile(p,'utf8'))
-const shot=await readJson(input)
+const source=await readJson(input)
+const shot=direct(source)
 seasonFor(shot,season)
 const regPath=shot.library?path.resolve(path.dirname(input),shot.library):path.join(home,'library.json')
 const registry=await readJson(regPath), library={}
-const readAsset=p=>fs.readFile(path.resolve(path.dirname(regPath),p))
+const local=new Map()
+for(const [id,asset] of Object.entries(shot.localProps??{})){
+  if(Object.hasOwn(registry,id))throw Error('Duplicate local asset '+id)
+  const model=id+'.glb'
+  local.set(model,Buffer.from(await decodeProp(id,asset)))
+  registry[id]={kind:'prop',model,sha256:asset.sha256}
+}
+delete shot.localProps
+const readAsset=p=>local.get(p)??fs.readFile(path.resolve(path.dirname(regPath),p))
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const finiteVector=(value,length)=>Array.isArray(value)&&value.length===length&&value.every(Number.isFinite)
 const sceneryAssets=[]
@@ -121,7 +132,7 @@ for(const entity of [...shot.actors,...(shot.props??[]),...sceneryAssets.map(ass
     }
     const clip=resolveClip(model,spec,external)
     mixer.clipAction(clip).play();mixer.update(clip.duration*.37);mixer.stopAllAction()
-    if(shot.forest?.season==='winter'&&spec.metres&&entity.asset==='camper'){
+    if((shot.forest?.season==='winter'||command==='studio')&&name==='walk'&&entity.asset==='camper'){
       soles[name]=measureSoles(model.scene,clip)
     }
     clips[name]={...spec,external,duration:clip.duration}
@@ -137,7 +148,7 @@ for(const actor of shot.actors){
 }
 const sim=await simulate(shot,soles)
 if(sim.snow&&command==='check'){
-  if(sim.snow.arrival===null)throw Error('Snow traversal did not reach the planned stop')
+  if(sim.snow.arrival===null&&shot.cues.some(c=>c.do==='move'))throw Error('Snow traversal did not reach the planned stop')
   const {measureSnow}=await import('./snow-bench.mjs')
   console.log('Snow CPU benchmark (no rendering)',measureSnow(sim.snow))
 }
@@ -148,7 +159,12 @@ for(const expected of shot.expect??[]){
   if(expected.time!==undefined&&Math.abs(event.time-expected.time)>(expected.tolerance??.1))throw Error('Event time mismatch: expected '+expected.time+'s ± '+(expected.tolerance??.1)+'s, got '+event.time.toFixed(3)+'s')
 }
 console.log(JSON.stringify({status:'technical preflight passed',plan,systems:requiredSystems,scene:input,frames:sim.frames.length,fps:sim.fps,assets:Object.fromEntries(Object.entries(library).map(([id,a])=>[id,{kind:registry[id].kind,clips:Object.keys(a.clips),sha256:inputs[registry[id].model]}])),inputs,events:sim.events},null,2))
-if(command!=='check'){
+if(command==='studio'){
+  if(!shot.directed)throw Error('Use a cast and beats file for the studio')
+  const {packageStudio}=await import('./package-studio.mjs')
+  await fs.mkdir(path.dirname(output),{recursive:true})
+  await packageStudio(output,{source,library,soles})
+}else if(command!=='check'){
   const bundle=await build({entryPoints:[path.join(home,'viewer.mjs')],bundle:true,write:false,minify:true,platform:'browser',format:'iife'})
   const html='<!doctype html><meta charset=utf-8><title>Film preview</title><style>body{margin:0;background:#171a19;display:grid;place-items:center;height:100vh}canvas{max-height:100vh;max-width:100vw;object-fit:contain}</style><body><script type="application/json" id="film">'+JSON.stringify({shot,library,sim}).replaceAll('<','\\u003c')+'</script><script>'+bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>'
   const key=await fingerprint(html,plan)

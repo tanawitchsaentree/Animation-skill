@@ -1,3 +1,4 @@
+import {finishBeat,updateFocus} from './director.mjs'
 import {Snowpack,travel} from './snowpack.mjs'
 import {stepInSnow} from './snow-gait.mjs'
 import * as T from 'three'
@@ -41,12 +42,12 @@ export async function simulate(shot,soles={}) {
         .setActiveEvents(R.ActiveEvents.COLLISION_EVENTS),body)
       const controller=world.createCharacterController(.012)
       controller.enableAutostep(.15,.15,false);controller.enableSnapToGround(.18)
-      const actor={...spec,body,collider,controller,path:[],yaw:spec.yaw??0,action:spec.initial,phase:0,speed:0}
+      const actor={...spec,body,collider,controller,path:[],yaw:spec.yaw??0,action:spec.initial,phase:spec.offset??0,speed:0}
       handles.set(collider.handle,spec.id)
       actors.set(spec.id,actor)
     }
-    if(shot.forest)world.step(events) // Initialize the floor before the first controller sweep.
-    const frames=[],log=[],fired=new Set(),contact=new Set()
+    if(shot.forest||shot.directed)world.step(events) // Initialize the floor before the first controller sweep.
+    const triggered=new Map(),completed=new Map(),frames=[],log=[],fired=new Set(),contact=new Set()
     for(const cue of shot.cues){
       if(!actors.has(cue.actor))throw Error('Unknown actor '+cue.actor)
       if(cue.onContact && !actors.has(cue.onContact))throw Error('Unknown contact '+cue.onContact)
@@ -55,12 +56,16 @@ export async function simulate(shot,soles={}) {
     }
     function execute(cue,t,index){
       const actor=actors.get(cue.actor)
+      if(cue.beat){
+        if(actor.beat)throw Error('Overlapping beats '+actor.beat.beat+' and '+cue.beat)
+        actor.beat=cue;actor.started=t
+      }
       if(cue.do==='move'){
         const origin=actor.body.translation(), goal=v(cue.to)
         const path=query.computePath(origin,goal)
         if(!path.success || !path.path.length || v3(path.path.at(-1)).distanceTo(goal)>.35)throw Error('Unreachable destination for '+actor.id)
         actor.path=path.path.map(v3)
-        actor.speed=cue.speed
+        actor.speed=cue.speed;actor.velocity=0
         if(!(actor.speed>0))throw Error('Invalid speed for '+actor.id)
         log.push({type:'route',actor:actor.id,points:path.path,time:t})
       }else if(cue.do==='stop')actor.path=[]
@@ -71,16 +76,36 @@ export async function simulate(shot,soles={}) {
     function v3(p){return new T.Vector3(p.x,p.y,p.z)}
     for(let tick=0;tick<Math.round(shot.duration/dt);tick++){
       const t=tick*dt
+      if(shot.directed)for(const a of actors.values())finishBeat(a,t,completed,log)
       shot.cues.forEach((cue,i)=>{
         if(fired.has(i))return
+        if(cue.beat){
+          if(cue.near&&!triggered.has(i)){
+            const a=actors.get(cue.actor).body.translation(),b=actors.get(cue.near).body.translation()
+            if(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<=cue.range){
+              triggered.set(i,t)
+              log.push({type:'noticed',actor:cue.actor,target:cue.near,time:t})
+            }
+          }
+          const start=cue.near?triggered.get(i):cue.after?completed.get(cue.after):cue.at
+          if(start!==undefined&&t+1e-7>=start+(cue.delay??0))execute(cue,t,i)
+          return
+        }
         if(pack&&cue.waitForSnowArrival&&cue.do==='stop'&&actors.get(cue.actor).path.length)return
         if(cue.onContact ? contact.has([cue.actor,cue.onContact].sort().join('|')) : t>=cue.at)execute(cue,t,i)
       })
       contact.clear()
       for(const actor of actors.values()){
+        if(shot.directed)updateFocus(actor,actors,dt)
         const start=v3(actor.body.translation()), next=start.clone()
         const gait=pack&&actor.path.length?travel(pack,start.x,start.z,actor.yaw):null
-        let budget=actor.speed*dt*(gait?.speed??1)
+        let speed=actor.speed*(gait?.speed??1)
+        if(actor.beat?.do==='move'){
+          const remaining=actor.path.at(-1)
+          const distance=remaining?Math.hypot(remaining.x-start.x,remaining.z-start.z):0
+          speed=actor.velocity=Math.min(speed,actor.velocity+dt*3.2,Math.sqrt(5*distance))
+        }
+        let budget=speed*dt
         while(actor.path.length && budget>0){
           const delta=actor.path[0].clone().sub(next)
           // Recast reports the top of the occupied voxel. Keep feet on the stage surface.
@@ -94,7 +119,11 @@ export async function simulate(shot,soles={}) {
         requested.y=-.08
         actor.controller.computeColliderMovement(actor.collider,requested,undefined,undefined,c=>obstacles.has(c.handle))
         const actual=v3(actor.controller.computedMovement())
-        if((!shot.forest||Math.hypot(requested.x,requested.z)>.001)&&Math.hypot(actual.x,actual.z)>1e-5)actor.yaw=Math.atan2(actual.x,actual.z)
+        if((!(shot.forest||shot.directed)||Math.hypot(requested.x,requested.z)>.001)&&Math.hypot(actual.x,actual.z)>1e-5){
+          const desired=Math.atan2(actual.x,actual.z)
+          const diff=Math.atan2(Math.sin(desired-actor.yaw),Math.cos(desired-actor.yaw))
+          actor.yaw=shot.directed?actor.yaw+T.MathUtils.clamp(diff,-dt*4,dt*4):desired
+        }
         actor.body.setNextKinematicTranslation(start.add(actual))
         const stride=actor.strides?.[actor.action]
         actor.phase+=stride?Math.hypot(actual.x,actual.z)/(stride.metres*(gait?.stride??1))*stride.seconds:dt
@@ -112,8 +141,12 @@ export async function simulate(shot,soles={}) {
         contact.add(pair.join('|'));log.push({type:'contact',pair,time:t})
       })
       if(tick%2===0)frames.push(Object.fromEntries([...actors].map(([id,a])=>[id,{
-        position:v3(a.body.translation()).toArray(),yaw:a.yaw,action:a.action,phase:a.phase,...(a.feet?{feet:a.feet}:{})
+        position:v3(a.body.translation()).toArray(),yaw:a.yaw,action:a.action,phase:a.phase,...(shot.directed?{headYaw:a.headYaw,gesture:a.beat?.gesture,elapsed:t-(a.started??t),duration:a.beat?.duration}:{}),...(a.feet?{feet:a.feet}:{})
       }])))
+    }
+    if(shot.directed)for(const a of actors.values()){
+      finishBeat(a,shot.duration,completed,log)
+      if(a.beat)throw Error('Shot ends before '+a.beat.beat+' finishes')
     }
     for(const [i,c] of shot.cues.entries())if(!fired.has(i)&&!c.optional)throw Error('Required cue did not fire: '+i)
     return {fps:30,frames,events:log,...(pack?{snow:{stamps,arrival,depth:pack.depth,bytes:pack.tiles.size*64*64*4}}:{})}

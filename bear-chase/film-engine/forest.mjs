@@ -141,7 +141,7 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun,sim){
   canvas.width=w;canvas.height=h
   renderer.domElement.replaceWith(canvas)
   const ctx=canvas.getContext('2d',{alpha:false})
-  const {pivot}=actors.get('hiker'),obj=pivot.children[0]
+  let obj
   const set=new T.Scene()
   set.background=scene.background;set.fog=new T.FogExp2(new T.Color(cold?0xc1d7ec:0xe5dac0),cold?.008:.0075)
   for(const child of scene.children)if(child.isLight)set.add(child.clone())
@@ -161,8 +161,8 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun,sim){
   const ground=new T.Mesh(new T.PlaneGeometry(28,28).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.56}))
   if(cold)ground.position.y=sim.snow.depth+.024
   ground.receiveShadow=true;scene.add(ground)
-  const phone=models.get('trail-phone').scene, whistle=models.get('trail-whistle').scene
-  scene.add(phone,whistle)
+  const phone=models.get('trail-phone')?.scene, whistle=models.get('trail-whistle')?.scene
+  if(!shot.directed)scene.add(phone,whistle)
   const cache=new Map()
   const bone=n=>obj.getObjectByName(n)
   const smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
@@ -210,6 +210,8 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun,sim){
 
     if(tracks)tracks(camera,winterSet.texture,t)
     if(snow)snow(renderer,camera,ctx,winterSet.depthTexture,t)
+    for(const [id,{pivot}] of actors){
+    obj=pivot.children[0]
     const window=(a,b)=>smooth(t,a,a+.66)*(1-smooth(t,b-.65,b))
     const check=window(12.15,22.9),call=window(25,32.15),blow=window(34.7,37.8)
     // Turn through pelvis and spine with the feet anchored to the capture.
@@ -228,7 +230,7 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun,sim){
       aim(mid,end,target.clone().sub(pos(bone(mid))).toArray())
     }
     if(cold){
-      const state=sim.frames[Math.round(t*sim.fps)].hiker
+      const state=sim.frames[Math.round(t*sim.fps)][id]
       const depth=sim.snow.depth
       const sink=depth*.26
       pivot.position.y+=sink
@@ -247,6 +249,7 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun,sim){
         }
       }
     }
+    if(shot.directed)continue
     if(Math.abs(yaw)>.0001){
       const feet=['Left','Right'].map(side=>[side,pos(bone(side+'Foot')),bone(side+'Foot').getWorldQuaternion(new T.Quaternion())])
       hips.position.x+=yaw*6
@@ -281,7 +284,13 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun,sim){
     phone.rotation.set(-.58*check,1.45*call+.5*check,0)
     whistle.position.copy(hand).add(new T.Vector3(.02,.05,-.038))
     phone.position.lerp(pos(bone('Head')).add(new T.Vector3(-.103,.067,0)),call)
-    const [sx,sy]=project(pivot.position.clone())
+    }
+    if(shot.directed){
+      if(renderer.domElement.width!==w)renderer.setSize(w,h,false)
+      renderer.render(scene,camera)
+      ctx.drawImage(renderer.domElement,0,0)
+    }else{
+    const [sx,sy]=project(actors.get('hiker').pivot.position.clone())
     const ox=Math.floor(sx-160),oy=Math.floor(sy-290)
     camera.setViewOffset(w,h,ox,oy,390,390)
     if(cold)renderer.setViewport(0,0,390,390)
@@ -291,13 +300,14 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun,sim){
       ctx.drawImage(renderer.domElement,0,h-390,390,390,ox,oy,390,390)
       renderer.setViewport(0,0,w,h)
     }else ctx.drawImage(renderer.domElement,ox,oy)
+    }
     if(!cold)for(let j=0;j<96;j++){
       const a=(Math.sin(j*367.23)*.5+.5)*w+21*Math.sin(t*.55+j)
       const b=(j*163.37+t*(4+j%8))%h
       ctx.fillStyle='rgba(255,233,170,'+(.19+.18*Math.sin(t+j))+')'
       ctx.beginPath();ctx.arc(a,b,.6+j%3*.53,0,7);ctx.fill()
     }
-    const line=shot.lines.find(([a,b])=>t>=a&&t<b)
+    const line=shot.lines?.find(([a,b])=>t>=a&&t<b)
     if(line&&!location.hash.includes("stills")){
       const lines=line[2].split('\n')
       ctx.save();ctx.textAlign='center';ctx.textBaseline='middle'

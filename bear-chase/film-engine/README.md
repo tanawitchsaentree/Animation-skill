@@ -97,3 +97,26 @@ Run `npm run film -- check film-engine/lost.json --season=winter` for a CPU
 benchmark without rendering. Timings exclude GPU work, compositing and capture.
 Run `node --test film-engine/snow.test.mjs film-engine/lost.test.mjs` to check
 the field, contact replay, season settings and framing.
+
+## Actor Studio
+
+Run `npm run studio` from bear-chase. The self-contained HTML bundles the example
+cast, attached props, environment, Recast, Rapier and Three.js, and only draws
+stills on demand. Run `npm run studio:test` for simulation tests. With Playwright
+Chromium available, `npm run studio:smoke` checks offline drawing, changing the set,
+adding a clone, importing a GLB, saving and reopening JSON, and the winter set.
+
+A source file uses cast, beats, marks and props. See ensemble.json. Use a unique
+ID for each role, mark, item and beat. Clone an earlier cast member with a new ID
+and position. Independent skeletons share the loaded mesh and texture resources.
+The compact editor targets the camper rig. For new rigs register model and clip
+hashes in library.json and a template in director.mjs. Map custom gestures to
+the rig in performance.mjs. Supply calibrated foot samples for snow locomotion.
+Add a set through the viewer, keeping choreography in the director.
+
+A beat starts at a timestamp, after an earlier beat finishes, or when the named
+actor first comes within range. Delay is relative to that trigger. Walk ends on
+arrival, so a slower approach in snow automatically delays dependent actions.
+Overlapping actions on the same actor, failed dependencies and incomplete beats
+are errors. The proximity trigger measures distance without visibility checks.
+To check an exported script, run `npm run film -- check /path/to/scene.json`.
