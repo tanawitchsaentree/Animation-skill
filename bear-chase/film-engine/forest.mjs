@@ -1,3 +1,4 @@
+import {sunlitForest} from './forest-light.mjs'
 import * as T from 'three'
 import {spruceSpray, texturedTerrain, stoneGeometry, rng} from './rapids.mjs'
 
@@ -83,6 +84,7 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun){
   for(const child of scene.children)if(child.isLight)set.add(child.clone())
   const key=set.children.find(c=>c.isDirectionalLight)
   Object.assign(key.shadow.camera,{left:-22,right:22,top:22,bottom:-22})
+  key.shadow.radius=5.5
   key.shadow.camera.updateProjectionMatrix()
   forest(set,models,shot.forest.seed)
   scene.background=null;scene.fog=null
@@ -90,8 +92,9 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun){
   Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5})
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.normalBias=.002
-  sun.position.set(-8,12,4)
-  scene.add(new T.DirectionalLight(0xffe4c4,1.7))
+  sun.position.set(...shot.lighting.direction).multiplyScalar(12)
+  sun.shadow.radius=3.2
+  scene.add(new T.DirectionalLight(0xffefd3,2.4))
   const ground=new T.Mesh(new T.PlaneGeometry(28,28).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.56}))
   ground.receiveShadow=true;scene.add(ground)
   const phone=models.get('trail-phone').scene, whistle=models.get('trail-whistle').scene
@@ -114,14 +117,21 @@ export function setupForest(scene,models,renderer,camera,shot,actors,sun){
     if(!cache.has(view)){
       renderer.shadowMap.type=T.PCFShadowMap
       renderer.setSize(w,h,false)
-      renderer.render(set,camera)
+      sunlitForest(renderer,set,camera,key,shot.lighting.scatter??0)
       const bg=document.createElement('canvas');bg.width=w;bg.height=h
       const b=bg.getContext('2d')
       b.drawImage(renderer.domElement,0,0)
       const grad=b.createLinearGradient(0,0,0,h)
-      grad.addColorStop(0,'#a9c0c866');grad.addColorStop(.36,'#a9c0c800')
-      grad.addColorStop(.58,'#04182500');grad.addColorStop(1,'#03182288')
+      grad.addColorStop(0,'#ffedc259');grad.addColorStop(.36,'#ffedc200')
+      grad.addColorStop(.58,'#04182500');grad.addColorStop(1,'#0923314a')
       b.fillStyle=grad;b.fillRect(0,0,w,h)
+      // Diffuse bright highlights gently into the adjacent shade.
+      const glow=document.createElement('canvas');glow.width=w;glow.height=h
+      const bloom=glow.getContext('2d')
+      bloom.filter='brightness(80%) contrast(220%) blur(12px)'
+      bloom.drawImage(bg,0,0)
+      b.save();b.globalCompositeOperation='screen';b.globalAlpha=.21
+      b.drawImage(glow,0,0);b.restore()
       // Tilted focus band. Keep the fork and entire approach sharp.
       const soft=document.createElement('canvas');soft.width=w;soft.height=h
       const sc=soft.getContext('2d')
