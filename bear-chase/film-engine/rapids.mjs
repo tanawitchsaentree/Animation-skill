@@ -715,3 +715,5 @@ export function addRapids(scene, config, models, renderer, camera) {
     }
   }
 }
+
+export {spruceSpray, texturedTerrain, stoneGeometry, rng}

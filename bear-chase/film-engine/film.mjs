@@ -164,16 +164,24 @@ if(command!=='check'){
       page.on('console',message=>{
         if(message.type()==='error'&&message.text().includes('THREE.WebGLProgram'))renderError=Error(message.text())
       })
-      await page.goto(pathToFileURL(file).href+'#export')
+      await page.goto(pathToFileURL(file).href+(command==='still'?'#export-stills':'#export'))
       await page.waitForFunction(()=>window.filmReady||window.filmError)
       const err=await page.evaluate(()=>window.filmError);if(err)throw Error(err)
       if(renderError)throw renderError
       async function capture(i){
-        const png=await page.evaluate(i=>{window.drawFilmFrame(i);return document.querySelector('canvas').toDataURL().split(',')[1]},i)
+        const png=await page.evaluate(([i,jpeg])=>{
+          window.drawFilmFrame(i)
+          return document.querySelector('canvas').toDataURL(jpeg?'image/jpeg':'image/png',.96).split(',')[1]
+        },[i,!!shot.forest&&command!=='still'])
         if(renderError)throw renderError
         return Buffer.from(png,'base64')
       }
       if(command==='still'){
+        for(const t of shot.review.poseStills??[]){
+          const index=Math.round(t*sim.fps)
+          if(!Number.isFinite(t)||index<0||index>=sim.frames.length)throw Error('Invalid still time '+t)
+          await fs.writeFile(path.join(reviewDir,'pose-'+t+'.png'),await capture(index))
+        }
         await fs.writeFile(destination,await capture(plan.still))
         await gate.record('look')
       }else{

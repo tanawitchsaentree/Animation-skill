@@ -8,7 +8,7 @@ const home = path.dirname(fileURLToPath(import.meta.url))
 const hash = data => createHash('sha256').update(data).digest('hex')
 const digest = async file => hash(await fs.readFile(file))
 const refs = '../../docs/miniature/references/'
-export const references = [refs+'frog-lake-v4.jpg', refs+'rapids-look-target.jpg']
+export const references = [refs+'camera-distance.png',refs+'frog-lake-v4.jpg', refs+'rapids-look-target.jpg']
 
 // Include actual browser bundle and simulation output, including the bound clips.
 export async function fingerprint(html, plan) {
@@ -38,6 +38,19 @@ export function planReview(shot, sim) {
   camera.position.fromArray(position)
   camera.lookAt(...target)
   camera.updateMatrixWorld()
+  const people = shot.actors.filter(a=>a.framing==='miniature-human' ||
+    (plan.type==='environment' && a.asset==='camper'))
+  if(people.length && shot.forest?.views)throw Error('Use the locked scene camera for the miniature trail')
+  for(const actor of people){
+    for(const [i,frame] of sim.frames.entries()){
+      const foot=new Vector3().fromArray(frame[actor.id].position)
+      const head=foot.clone()
+      head.y+=actor.height
+      const ratio=(head.project(camera).y-foot.project(camera).y)/2
+      if(!(ratio>=.058 && ratio<=.07))
+        throw Error(actor.id+' standing height '+(100*ratio).toFixed(2)+'% at frame '+i+' outside miniature distance (5.8–7% of frame height)')
+    }
+  }
   const samples=[frame(stillAt),...Array.from({length:count},(_,i)=>start+i)]
   for(const actor of shot.actors){
     for(const i of samples){

@@ -40,6 +40,7 @@ export async function simulate(shot) {
       handles.set(collider.handle,spec.id)
       actors.set(spec.id,actor)
     }
+    if(shot.forest)world.step(events) // Initialize the floor before the first controller sweep.
     const frames=[],log=[],fired=new Set(),contact=new Set()
     for(const cue of shot.cues){
       if(!actors.has(cue.actor))throw Error('Unknown actor '+cue.actor)
@@ -86,7 +87,7 @@ export async function simulate(shot) {
         requested.y=-.08
         actor.controller.computeColliderMovement(actor.collider,requested,undefined,undefined,c=>obstacles.has(c.handle))
         const actual=v3(actor.controller.computedMovement())
-        if(Math.hypot(actual.x,actual.z)>1e-5)actor.yaw=Math.atan2(actual.x,actual.z)
+        if((!shot.forest||Math.hypot(requested.x,requested.z)>.001)&&Math.hypot(actual.x,actual.z)>1e-5)actor.yaw=Math.atan2(actual.x,actual.z)
         actor.body.setNextKinematicTranslation(start.add(actual))
         const stride=actor.strides?.[actor.action]
         actor.phase+=stride?Math.hypot(actual.x,actual.z)/stride.metres*stride.seconds:dt

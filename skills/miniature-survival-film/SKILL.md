@@ -5,6 +5,8 @@ description: Plan, stage, render, and revise vertical miniature 3D survival-stor
 
 # Miniature survival film
 
+For human framing use the [camera distance reference](../../docs/miniature/references/camera-distance.png) in preference to earlier references. Aim for 6–7% standing height on screen with a clear middle plane. Keep checks to still images unless video is requested.
+
 Start new film scenes with the [shared runtime and JSON shot commands](../../bear-chase/film-engine/README.md). Match every requested library asset before exporting the shot.
 
 - Establish the real place, season, dated events, and confirmed sequence. Mark scenic details and actor reactions as reenactment choices. Keep the first 10 seconds visually synchronized with the promise of the narration. Begin with the physical event or decision, and make the risk readable without sound.

@@ -1,5 +1,11 @@
 # Animation production
 
+## Camera distance and review scope
+
+The user's [camera distance reference](docs/miniature/references/camera-distance.png) governs miniature human scale. Use the standing figures near the ramp as the guide. Target about 6–7% head to sole relative to image height, including vertical delivery. Keep the whole action in a clear middle band with soft near and distant scenery. Lock the lens and camera at one location. Check screen size, angle and visibility in actual stills. Camera altitude alone cannot establish distance. Frog Lake V4 remains the landscape and continuity reference. Adapt the setting to the brief.
+
+For inspection requests deliver still images only. Stop after check and still. Never start playback, proof videos or full video export for a stills request. The motion review sequence below applies only when a video is requested.
+
 ## Start here for Codex and Claude Code
 
 Reply in Thai. Follow the current user brief. Old handoffs and sample shots are context only.
@@ -17,7 +23,7 @@ Start new clips with the [shared film engine](bear-chase/film-engine/README.md) 
 
 ## Miniature vertical films
 
-Use the user-approved Frog Lake V4 film and [still sheet](docs/miniature/references/frog-lake-v4.jpg) as the standard for future miniature films. Keep the high, oblique 9:16 miniature framing and fixed lens throughout, including seated scenes and prop interactions. Reserve close views for internal contact checks. Match the depth, lighting, prop detail and continuity at phone size. Adapt the scenery to the story.
+For art direction use the user-approved Frog Lake V4 film and [still sheet](docs/miniature/references/frog-lake-v4.jpg) as the standard for future miniature films. Keep the high, oblique 9:16 miniature framing and fixed lens throughout, including seated scenes and prop interactions. Reserve close views for internal contact checks. Match the depth, lighting, prop detail and continuity at phone size. Adapt the scenery to the story.
 
 For natural environments, use the [rapids reference selected by the user](docs/miniature/references/rapids-look-target.jpg) as the visual quality standard. Review a still from the actual shot renderer against it at delivery size before rendering motion. Check framing, light and color across depth, local vegetation and terrain, and surface detail. For water, also review a short motion proof for depth, flow, foam and spray. See the [natural environment checks](docs/system.md#natural-environment-look-review) for the details.
 

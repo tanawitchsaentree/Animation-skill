@@ -1,3 +1,4 @@
+import {setupForest} from './forest.mjs'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
@@ -7,7 +8,7 @@ import {createRapidsLook} from './rapids-look.mjs'
 
 async function start(){
   const {shot,library,sim}=JSON.parse(document.getElementById('film').textContent)
-  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+  const renderer=new T.WebGLRenderer({alpha:!!shot.forest,antialias:true,preserveDrawingBuffer:true})
   renderer.setSize(shot.camera.width,shot.camera.height,false)
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=shot.rapids?T.PCFShadowMap:T.VSMShadowMap
@@ -50,6 +51,7 @@ async function start(){
   const rapids=shot.rapids?addRapids(scene,shot.rapids,models,renderer,camera):null
   const drawRapidsLook=rapids?createRapidsLook(renderer,camera,shot.rapids.fill):null
   for(const prop of shot.props??[]){
+    if(shot.forest)continue
     const obj=clone(models.get(prop.asset).scene)
     obj.position.fromArray(prop.position);obj.rotation.y=prop.yaw??0;obj.scale.multiplyScalar(prop.scale??1);scene.add(obj)
   }
@@ -64,6 +66,7 @@ async function start(){
     const head=actor.gaze?obj.getObjectByName(actor.gaze.bone):null
     actors.set(actor.id,{pivot,mixer,actions,look:actor.gaze,head,baseHead:head?.quaternion.clone()})
   }
+  const drawForest=shot.forest?setupForest(scene,models,renderer,camera,shot,actors,sun):null
   const viewAxis=new T.Vector3(), aimRotation=new T.Quaternion(), parentRotation=new T.Quaternion()
   function draw(frame){
     const i=Math.min(sim.frames.length-1,Math.max(0,frame))
@@ -75,8 +78,9 @@ async function start(){
       if(head)head.quaternion.copy(baseHead)
       mixer.stopAllAction()
       let first=i
-      while(first>0&&i-first<5&&sim.frames[first-1][id].action===state.action)first--
-      const weight=first>0?(i-first+1)/6:1
+      const blendFrames=shot.forest?15:6
+      while(first>0&&i-first<blendFrames-1&&sim.frames[first-1][id].action===state.action)first--
+      const weight=first>0?T.MathUtils.smoothstep(i-first+1,0,blendFrames):1
       function pose(key,phase,w){
         const a=actions.get(key);a.reset().play();a.time=phase%a.getClip().duration;a.setEffectiveWeight(w)
       }
@@ -91,6 +95,7 @@ async function start(){
         head.quaternion.premultiply(aimRotation.setFromAxisAngle(viewAxis,pitch))
       }
     }
+    if(drawForest)return drawForest(seconds)
     rapids?.capture()
     if(drawRapidsLook)drawRapidsLook(scene)
     else renderer.render(scene,camera)

@@ -1,0 +1,217 @@
+{
+  "duration": 40,
+  "systems": [
+    "recast-navigation",
+    "rapier-physics",
+    "three-renderer",
+    "animation-mixer",
+    "json-director"
+  ],
+  "review": {
+    "bindings": {
+      "hiker": "camper",
+      "pine": "rapids-pine-a",
+      "phone": "trail-phone",
+      "whistle": "trail-whistle"
+    },
+    "type": "environment",
+    "stillAt": 8,
+    "proofAt": 2.6,
+    "mustSee": [
+      "Red plaid hiker reaches a fork in the trail",
+      "Both uphill paths remain visible"
+    ],
+    "poseStills": [
+      2.1,
+      5,
+      8,
+      14.5,
+      28.5,
+      36.25
+    ]
+  },
+  "camera": {
+    "position": [
+      -9,
+      20,
+      33
+    ],
+    "target": [
+      0,
+      0.65,
+      0
+    ],
+    "width": 720,
+    "height": 1280,
+    "fov": 34
+  },
+  "stage": [
+    {
+      "center": [
+        0,
+        -0.2,
+        0
+      ],
+      "size": [
+        20,
+        0.4,
+        22
+      ],
+      "visible": false
+    }
+  ],
+  "lighting": {
+    "sky": "#ffeac2",
+    "fog": 0.016,
+    "direction": [
+      -0.65,
+      1,
+      0.34
+    ],
+    "keyColor": "#ffe0ac",
+    "keyIntensity": 4.6,
+    "fillSky": "#cce6ff",
+    "fillGround": "#ab9786",
+    "fillIntensity": 1.62
+  },
+  "actors": [
+    {
+      "id": "hiker",
+      "asset": "camper",
+      "position": [
+        0,
+        0.018,
+        -5.4
+      ],
+      "height": 1.75,
+      "radius": 0.31,
+      "initial": "walk",
+      "framing": "miniature-human"
+    }
+  ],
+  "props": [
+    {
+      "id": "pine",
+      "asset": "rapids-pine-a",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "id": "phone",
+      "asset": "trail-phone",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "whistle",
+      "asset": "trail-whistle",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "cues": [
+    {
+      "at": 0,
+      "actor": "hiker",
+      "do": "move",
+      "to": [
+        0,
+        0,
+        0
+      ],
+      "speed": 1.45,
+      "clip": "walk"
+    },
+    {
+      "at": 3.73,
+      "actor": "hiker",
+      "do": "stop",
+      "clip": "scan"
+    },
+    {
+      "at": 12,
+      "actor": "hiker",
+      "do": "play",
+      "clip": "stand"
+    }
+  ],
+  "forest": {
+    "seed": 459
+  },
+  "lines": [
+    [
+      0,
+      4,
+      "ถ้าหลงป่า จะเดินต่อ\nหรือหยุดอยู่กับที่?"
+    ],
+    [
+      4,
+      7,
+      "หยุดก่อน หายใจลึก ๆ"
+    ],
+    [
+      7,
+      10,
+      "ถ้าเดาสุ่มไปสักทาง"
+    ],
+    [
+      10,
+      13,
+      "คุณอาจยิ่งไกลจากจุด\nที่คนอื่นจะตามหา"
+    ],
+    [
+      13,
+      16,
+      "เปิดแผนที่ เช็กพิกัด"
+    ],
+    [
+      16,
+      19,
+      "จำจุดสุดท้าย\nที่รู้แน่ ๆ ว่าอยู่ไหนได้ไหม?"
+    ],
+    [
+      19,
+      23,
+      "ย้อนกลับเฉพาะเมื่อมั่นใจ\nว่ารู้ทางและปลอดภัย"
+    ],
+    [
+      23,
+      26,
+      "ถ้าไม่แน่ใจ อย่าเดา"
+    ],
+    [
+      26,
+      29,
+      "โทรขอความช่วยเหลือ"
+    ],
+    [
+      29,
+      32,
+      "บอกพิกัดและจุดสังเกต"
+    ],
+    [
+      32,
+      35,
+      "แล้วรออยู่ตรงนั้น\nย้ายเมื่อมีอันตรายเท่านั้น"
+    ],
+    [
+      35,
+      38,
+      "เป่านกหวีดให้คนค้นหาได้ยิน"
+    ],
+    [
+      38,
+      40,
+      "หลงทาง หยุดตั้งหลักก่อน"
+    ]
+  ]
+}

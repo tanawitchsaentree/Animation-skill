@@ -34,6 +34,18 @@
       },
       "run": {
         "embedded": "Run"
+      },
+      "stand": {
+        "path": "assets/stand.animation.json",
+        "source": "assets/Male1_A1_Stand.bvh",
+        "sourceSha256": "0f820d765d21e9748accbadfdd967e13b0ce71e182d03dc3129fc4d60b9271e2",
+        "clipSha256": "89a8efb48dc94903fcc1623f5b943507c02dcdd016070ebf910e270fb2ecfe8c"
+      },
+      "scan": {
+        "path": "assets/scan.animation.json",
+        "source": "assets/Male1_A4_LookAround.bvh",
+        "sourceSha256": "0b758b20f06f9fe34e285edfb7f631913e1131941ced51e577e21a1cfc7b2d0f",
+        "clipSha256": "33599a0211f306cc0afbd167a58e45a235a174d28930526a99661ab0ef76088b"
       }
     }
   },
@@ -150,5 +162,15 @@
       "source": null,
       "license": null
     }
+  },
+  "trail-phone": {
+    "kind": "prop",
+    "model": "assets/trail-phone.glb",
+    "sha256": "30208c789e24bfb5fa7dd12b2bb15707e9bd4dfcb75d8288996362e1e507c86b"
+  },
+  "trail-whistle": {
+    "kind": "prop",
+    "model": "assets/trail-whistle.glb",
+    "sha256": "bea20824144cc562e76cc0350a409ade336d9a0103303b441777dcce1dca02b4"
   }
 }
