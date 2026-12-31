@@ -1,3 +1,4 @@
+import {clipPose,footwork} from './footwork.mjs'
 import {performer} from './performance.mjs'
 import {setupForest} from './forest.mjs'
 import * as T from 'three'
@@ -78,7 +79,8 @@ export async function start({shot,library,sim},mount=document.body,manual=false)
     }
     const head=actor.gaze?obj.getObjectByName(actor.gaze.bone):null
     const perform=shot.directed&&actor.asset==='camper'?performer(pivot,actor,items.get(actor.id)??new Map()):null
-    actors.set(actor.id,{perform,pivot,mixer,actions,look:actor.gaze,head,baseHead:head?.quaternion.clone()})
+    const plant=perform?footwork({pivot,mixer,actions},sim,actor):null
+    actors.set(actor.id,{plant,perform,pivot,mixer,actions,look:actor.gaze,head,baseHead:head?.quaternion.clone()})
   }
   const drawForest=shot.forest?setupForest(scene,models,renderer,camera,shot,actors,sun,sim):null
   const viewAxis=new T.Vector3(), aimRotation=new T.Quaternion(), parentRotation=new T.Quaternion()
@@ -86,20 +88,12 @@ export async function start({shot,library,sim},mount=document.body,manual=false)
     const i=Math.min(sim.frames.length-1,Math.max(0,frame))
     const seconds=i/sim.fps
     rapids?.seek(seconds)
-    for(const [id,{perform,pivot,mixer,actions,look,head,baseHead}] of actors){
+    for(const [id,rig] of actors){
+      const {perform,plant,look,head,baseHead}=rig
       const state=sim.frames[i][id]
-      pivot.position.fromArray(state.position);pivot.rotation.y=state.yaw
       if(head)head.quaternion.copy(baseHead)
-      mixer.stopAllAction()
-      let first=i
-      const blendFrames=shot.forest||shot.directed?15:6
-      while(first>0&&i-first<blendFrames-1&&sim.frames[first-1][id].action===state.action)first--
-      const weight=first>0?T.MathUtils.smoothstep(i-first+1,0,blendFrames):1
-      function pose(key,phase,w){
-        const a=actions.get(key);a.reset().play();a.time=phase%a.getClip().duration;a.setEffectiveWeight(w)
-      }
-      if(weight<1){const old=sim.frames[first-1][id];pose(old.action,old.phase+(i-first+1)/sim.fps,1-weight)}
-      pose(state.action,state.phase,Math.min(1,weight));mixer.update(0)
+      clipPose(rig,sim,id,i,shot.forest||shot.directed?15:6)
+      plant?.(i)
       perform?.(state)
       if(head){
         // Work from the clip's pose and apply a small downward turn in actor space.

@@ -121,7 +121,9 @@ function edit(){
 function load(data){
   const candidate=structuredClone(data)
   if(!Array.isArray(candidate.cast)||!candidate.cast.length||!Array.isArray(candidate.beats)||!candidate.marks||!Array.isArray(candidate.props))throw Error('Expected a studio cast, props, marks and beats')
-  book=candidate;edit();changed()
+  book=candidate;edit()
+  $('time').value=$('scrub').value=Math.max(0,Math.min(book.duration-.1,book.review?.stillAt??0))
+  changed()
 }
 $('model').onchange=async()=>{
   try{
@@ -228,5 +230,5 @@ async function draw(){
 $('scrub').oninput=()=>{$('time').value=$('scrub').value;$('png').disabled=true}
 $('time').oninput=()=>{$('scrub').value=$('time').value;$('png').disabled=true}
 $('draw').onclick=draw
-load(original);$('time').value=$('scrub').value=6.5
+load(original)
 draw()

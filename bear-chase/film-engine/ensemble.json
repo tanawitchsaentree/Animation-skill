@@ -13,12 +13,14 @@
       "Two distinct coats and a greeting",
       "Guide points to the right fork"
     ],
-    "stillAt": 6.5,
+    "stillAt": 7.3,
     "proofAt": 4,
     "poseStills": [
-      1.5,
-      6.5,
-      9.5
+      2.2,
+      4.4,
+      6.1,
+      7.3,
+      10.7
     ]
   },
   "camera": {
@@ -133,9 +135,9 @@
       0.04
     ],
     "exit": [
-      3,
+      6,
       0,
-      3
+      2.5
     ]
   },
   "beats": [

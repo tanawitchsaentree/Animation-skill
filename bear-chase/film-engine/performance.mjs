@@ -3,7 +3,10 @@ const world=o=>o.getWorldPosition(new T.Vector3())
 const rotation=o=>o.getWorldQuaternion(new T.Quaternion())
 
 export function performer(pivot,spec,props){
-  const rig=pivot.children[0],bone=n=>rig.getObjectByName(n)
+  const rig=pivot.children[0],bones=new Map()
+  rig.traverse(n=>{if(n.isBone)bones.set(n.name,n)})
+  const bone=n=>bones.get(n)
+  const tempo=1+.09*Math.sin((spec.offset??0)*9.7)
   if(spec.coat){
     const tint=new T.Color(spec.coat)
     rig.traverse(node=>{
@@ -25,23 +28,41 @@ export function performer(pivot,spec,props){
     const next=p.clone().invert().multiply(delta).multiply(p).multiply(joint.quaternion)
     joint.quaternion.slerp(next,w)
   }
-  function arm(side,upper,fore,w){
-    const aim=xyz=>new T.Vector3(...xyz).applyQuaternion(pivot.quaternion)
-    orient(side+'Arm',side+'ForeArm',aim(upper),w)
-    orient(side+'ForeArm',side+'Hand',aim(fore),w)
-  }
   return state=>{
     for(const item of props.values())item.visible=false
     const {gesture:g,elapsed:t,duration}=state
-    const w=g?T.MathUtils.smoothstep(Math.min(t,duration-t),0,Math.min(.46,duration*.36)):0
-    bone('Head').rotateY(state.headYaw*.68)
-    bone('Spine01').rotateY(state.headYaw*.26)
+    const smooth=T.MathUtils.smoothstep
+    const envelope=(delay,rise,release)=>g?smooth(t/duration,delay/tempo,Math.min(.49,(delay+rise)/tempo))*
+      smooth(1-t/duration,0,release):0
+    const w=envelope(.025,Math.min(.29,.48/duration),Math.min(.32,.53/duration))
+    bone('Head').rotateY(state.headYaw*.57)
+    bone('neck').rotateY(state.headYaw*.21)
+    bone('Spine01').rotateY(state.headYaw*.22)
+    bone('Head').rotateX(state.headPitch*.7)
+    bone('neck').rotateX(state.headPitch*.3)
     if(!g)return
-    if(g==='nod')bone('Head').rotateX(.34*w*Math.sin(t*7))
-    if(g==='wave')arm('Right',[-1,.4,.36],[.55*Math.sin(t*8),1,.19],w)
-    if(g==='point'){
-      bone('Spine01').rotateY(.23*w)
-      arm('Right',[-.08,-.12,1],[.04,.18,1],w)
+    const u=t/duration
+    if(g==='nod'){
+      // One asymmetric dip, then a small rebound and settle.
+      const pulse=(c,width)=>Math.exp(-(((u-c)/width)**2))
+      const dip=w*(.32*pulse(.34,.102)-.073*pulse(.49,.098)+.075*pulse(.65,.10))
+      bone('Head').rotateX(dip)
+      bone('Spine01').rotateX(dip*.22)
+    }
+    if(g==='wave'||g==='point'){
+      const wave=g==='wave'
+      const ready=wave?1:1-smooth(Math.abs(state.aimYaw),.4,1.4)
+      const reach=envelope(.065,.19,.22)*ready
+      const wrist=envelope(.115,.17,.19)*ready
+      bone('Spine01').rotateY(.19*reach)
+      bone('Spine02').rotateZ(-.055*reach)
+      const swing=Math.sin(tempo*t*8.3-.6*u*u)
+      const yaw=state.aimYaw,down=Math.min(.36,state.headPitch*.68)
+      const line=[Math.sin(yaw),-down,Math.cos(yaw)]
+      const aim=v=>new T.Vector3(...v).applyQuaternion(pivot.quaternion)
+      orient('RightArm','RightForeArm',aim(wave?[-1,.46+.1*swing,.36]:[line[0]-.09,-down-.14,line[2]]),reach)
+      orient('RightForeArm','RightHand',aim(wave?[.51*swing,1,.19]:[line[0]+.09,-down+.14,line[2]]),wrist)
+      bone('RightHand').rotateZ(wrist*(wave?.22*Math.sin(tempo*t*8.3-.53):-.1))
     }
     if(['call','read','whistle'].includes(g)){
       const read=g==='read',call=g==='call'

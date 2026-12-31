@@ -66,22 +66,37 @@ export function finishBeat(actor,t,completed,events){
   if(b.do==='move'?actor.path.length>0:t+1e-7<actor.started+b.duration)return
   completed.set(b.beat,t)
   events.push({type:'finished',actor:actor.id,beat:b.beat,time:t})
+  if(b.do==='move')actor.arrived=t
   if(b.rest){actor.action=b.rest;actor.phase=actor.offset??0}
   actor.beat=null
 }
 
-export function updateFocus(actor,actors,dt){
-  const focus=actor.beat?.focus
-  let turn=0
-  if(focus){
-    const target=Array.isArray(focus)?{x:focus[0],z:focus[2]}:actors.get(focus)?.body.translation()
-    if(target){
-      const p=actor.body.translation(),d=Math.atan2(target.x-p.x,target.z-p.z)-actor.yaw
-      turn=Math.atan2(Math.sin(d),Math.cos(d))
-      const step=Math.sign(turn)*Math.min(Math.abs(turn),dt*2.8)
+
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
+const limit=(v,max)=>Math.max(-max,Math.min(max,v))
+export function updateFocus(actor,actors,dt,t){
+  const focus=actor.prepare??actor.beat?.focus, p=actor.body.translation()
+  const mark=Array.isArray(focus),other=actors.get(focus)
+  const target=mark?{x:focus[0],y:focus[1],z:focus[2]}:other?.body.translation()
+  let yaw=0,pitch=0
+  if(target){
+    const dx=target.x-p.x,dz=target.z-p.z,r=Math.hypot(dx,dz)
+    yaw=r>.01?wrap(Math.atan2(dx,dz)-actor.yaw):0
+    pitch=Math.atan2(p.y+actor.height*.86-target.y-(other?.height??0)*.86,r)
+    // Let small adjustments stay in the neck. Start a step only after the glance.
+    const age=t-actor.started,lead=.115+.038*Math.sin(actor.offset*13)
+    if(Math.abs(yaw)>.57)actor.turning=true
+    if(age>lead&&t-(actor.arrived??-1)>.46&&actor.turning){
+      const goal=limit(yaw*5,2.65)
+      actor.spin+=limit(goal-actor.spin,dt*13)
+      const step=limit(actor.spin*dt,Math.abs(yaw))
       actor.yaw+=step
-      turn-=step
+      yaw-=step
     }
-  }
-  actor.headYaw=((actor.headYaw??0)*.78+.22*Math.max(-1,Math.min(1,turn)))
+  }else actor.turning=false
+  if(!actor.turning)actor.spin=0
+  const follow=1-Math.exp(-dt*13)
+  actor.headYaw=(actor.headYaw??0)+(limit(yaw,1.22)-(actor.headYaw??0))*follow
+  actor.headPitch=(actor.headPitch??0)+(limit(pitch,.53)-(actor.headPitch??0))*follow
+  actor.aimYaw=yaw
 }

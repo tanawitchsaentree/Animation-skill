@@ -120,3 +120,20 @@ arrival, so a slower approach in snow automatically delays dependent actions.
 Overlapping actions on the same actor, failed dependencies and incomplete beats
 are errors. The proximity trigger measures distance without visibility checks.
 To check an exported script, run `npm run film -- check /path/to/scene.json`.
+
+### Directing the camper
+
+Give a look, wave, nod or point an actor ID to track a moving partner at head
+height. Use a mark [x, y, z] for a fixed point in metres. Its elevation matters.
+Place a distant trail marker farther down the path for a level pointing gesture.
+Allow time for a large turn. A walk facing away from its destination now includes
+a preparatory turn. Prefer an arrival trigger over guessing a fixed start time.
+The editor opens at the saved review.stillAt. Check the silhouette at delivery
+scale and inspect separate stills during the weight transfer.
+
+The shared viewer samples the bound walk and stand clips, plans support in world
+space, and solves the legs before posing the upper body. Each clone gets its own
+timing from offset. Snow gait owns the feet while wading. The dry-ground contact
+test in acting.test.mjs measures horizontal ankle drift between consecutive locked
+samples, excluding swing and release. This does not measure toe roll or certify
+motion quality. The stand and walk calibration applies to the camper skeleton.
