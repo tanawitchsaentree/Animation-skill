@@ -1,3 +1,9 @@
+import {measureBody} from './locomotor.mjs'
+import {inspectCamper,managed} from './camper-motion.mjs'
+import {requireMotion} from './motion-audit.mjs'
+import {habitat} from './habitat.mjs'
+import {cutView,stepsInCut} from './take.mjs'
+import {findContinuity,checkContinuity} from './continuity.mjs'
 import {seasonFor} from './seasons.mjs'
 import {measureSoles} from './snow-gait.mjs'
 import {decodeProp} from './project-props.mjs'
@@ -30,6 +36,7 @@ const shot=direct(source)
 seasonFor(shot,season)
 const regPath=shot.library?path.resolve(path.dirname(input),shot.library):path.join(home,'library.json')
 const registry=await readJson(regPath), library={}
+checkContinuity(await findContinuity(input),shot,registry)
 const local=new Map()
 for(const [id,asset] of Object.entries(shot.localProps??{})){
   if(Object.hasOwn(registry,id))throw Error('Duplicate local asset '+id)
@@ -94,7 +101,7 @@ for(const [i,cue] of (shot.cues??[]).entries()){
   if(cue.do==='move')requireValue(Array.isArray(cue.to)&&cue.to.length===3&&cue.to.every(Number.isFinite),'Cue '+i+' has invalid destination')
 }
 if(problems.length)throw Error('Scene preflight failed:\n - '+problems.join('\n - '))
-const inputs={},soles={}
+const models=new Map(),inputs={},soles={}
 for(const entity of [...shot.actors,...(shot.props??[]),...sceneryAssets.map(asset=>({id:asset,asset}))]){
   const asset=registry[entity.asset]
   if(!asset)throw Error('Missing library asset for '+entity.id+': '+entity.asset)
@@ -113,6 +120,7 @@ for(const entity of [...shot.actors,...(shot.props??[]),...sceneryAssets.map(ass
   for(const mesh of gltf.meshes)for(const primitive of mesh.primitives)delete primitive.material
   gltf.buffers[0].uri='data:application/octet-stream;base64,'+bytes.subarray(28+jsonSize).toString('base64')
   const model=await new GLTFLoader().parseAsync(JSON.stringify(gltf),'')
+  models.set(entity.asset,model)
   const boneNames=[]
   model.scene.traverse(node=>{if(node.isBone)boneNames.push(node.name)})
   if(entity.gaze&&!boneNames.includes(entity.gaze.bone))throw Error('Missing gaze bone '+entity.gaze.bone+' for '+entity.id)
@@ -132,10 +140,18 @@ for(const entity of [...shot.actors,...(shot.props??[]),...sceneryAssets.map(ass
     }
     const clip=resolveClip(model,spec,external)
     mixer.clipAction(clip).play();mixer.update(clip.duration*.37);mixer.stopAllAction()
-    if((shot.forest?.season==='winter'||command==='studio')&&name==='walk'&&entity.asset==='camper'){
-      soles[name]=measureSoles(model.scene,clip)
+    if(entity.asset==='camper'&&(['walk','run'].includes(name)||spec.mode)){
+      soles[name]=measureSoles(model.scene,clip,spec.mode==='transition')
+      if(spec.mode==='transition'){
+        soles.transitions??={}
+        soles.transitions[name]={seconds:clip.duration,trajectory:external.trajectory}
+      }
     }
     clips[name]={...spec,external,duration:clip.duration}
+    if(entity.asset==='camper'&&name==='run'){
+      soles.body=measureBody(model.scene,soles.run)
+      clips[name].metres=soles.body.stride
+    }
   }
   library[entity.asset]={clips,boneNames,bytes:command==='check'?undefined:bytes.toString('base64')}
 }
@@ -147,23 +163,35 @@ for(const actor of shot.actors){
   actor.strides=Object.fromEntries(Object.entries(clips).filter(([,c])=>c.metres).map(([name,c])=>[name,{metres:c.metres*(actor.scale??1),seconds:c.duration}]))
 }
 const sim=await simulate(shot,soles)
+const bodies={},footsteps={}
+let land
+for(const a of shot.actors)if(managed(shot,a)){
+  const plan=inspectCamper(shot,a,sim,land??=habitat(shot.forest),models,library)
+  bodies[a.id]=plan.audit
+  footsteps[a.id]=stepsInCut(sim,a.id,sim.cut,plan.samples)
+  if(command==='check'&&process.env.FILM_MOTION_REPORT){
+    await fs.writeFile(process.env.FILM_MOTION_REPORT,JSON.stringify({id:a.id,audit:plan.audit,samples:plan.samples}))
+  }
+  requireMotion(a.id,plan.audit)
+}
 if(sim.snow&&command==='check'){
   if(sim.snow.arrival===null&&shot.cues.some(c=>c.do==='move'))throw Error('Snow traversal did not reach the planned stop')
   const {measureSnow}=await import('./snow-bench.mjs')
   console.log('Snow CPU benchmark (no rendering)',measureSnow(sim.snow))
 }
+const visible=cutView(sim)
 const plan=planReview(shot,sim)
 for(const expected of shot.expect??[]){
-  const event=sim.events.find(e=>e.type===expected.type&&(!expected.actors||expected.actors.every(id=>e.pair?.includes(id)||e.actor===id)))
+  const event=visible.events.find(e=>e.type===expected.type&&(!expected.actors||expected.actors.every(id=>e.pair?.includes(id)||e.actor===id)))
   if(!event)throw Error('Expected event not observed: '+JSON.stringify(expected))
   if(expected.time!==undefined&&Math.abs(event.time-expected.time)>(expected.tolerance??.1))throw Error('Event time mismatch: expected '+expected.time+'s ± '+(expected.tolerance??.1)+'s, got '+event.time.toFixed(3)+'s')
 }
-console.log(JSON.stringify({status:'technical preflight passed',plan,systems:requiredSystems,scene:input,frames:sim.frames.length,fps:sim.fps,assets:Object.fromEntries(Object.entries(library).map(([id,a])=>[id,{kind:registry[id].kind,clips:Object.keys(a.clips),sha256:inputs[registry[id].model]}])),inputs,events:sim.events},null,2))
+console.log(JSON.stringify({status:'technical preflight passed',plan,systems:requiredSystems,scene:input,rig:soles.body,audit:sim.audit,bodies,frames:visible.frames.length,fps:sim.fps,cut:sim.cut,footsteps,assets:Object.fromEntries(Object.entries(library).map(([id,a])=>[id,{kind:registry[id].kind,clips:Object.keys(a.clips),sha256:inputs[registry[id].model]}])),inputs,events:visible.events},null,2))
 if(command==='studio'){
   if(!shot.directed)throw Error('Use a cast and beats file for the studio')
   const {packageStudio}=await import('./package-studio.mjs')
   await fs.mkdir(path.dirname(output),{recursive:true})
-  await packageStudio(output,{source,library,soles})
+  await packageStudio(output,{source,library,soles},registry,path.dirname(regPath))
 }else if(command!=='check'){
   const bundle=await build({entryPoints:[path.join(home,'viewer.mjs')],bundle:true,write:false,minify:true,platform:'browser',format:'iife'})
   const html='<!doctype html><meta charset=utf-8><title>Film preview</title><style>body{margin:0;background:#171a19;display:grid;place-items:center;height:100vh}canvas{max-height:100vh;max-width:100vw;object-fit:contain}</style><body><script type="application/json" id="film">'+JSON.stringify({shot,library,sim}).replaceAll('<','\\u003c')+'</script><script>'+bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>'
@@ -208,7 +236,7 @@ if(command==='studio'){
       if(command==='still'){
         for(const t of shot.review.poseStills??[]){
           const index=Math.round(t*sim.fps)
-          if(!Number.isFinite(t)||index<0||index>=sim.frames.length)throw Error('Invalid still time '+t)
+          if(!Number.isFinite(t)||index<0||index>=visible.frames.length)throw Error('Invalid still time '+t)
           await fs.writeFile(path.join(reviewDir,'pose-'+t+'.png'),await capture(index))
         }
         await fs.writeFile(destination,await capture(plan.still))
@@ -217,7 +245,7 @@ if(command==='studio'){
         const local=path.join(home,'../node_modules/.bin/ffmpeg')
         const encoder=process.env.FILM_FFMPEG||await fs.access(local).then(()=>local,()=>'ffmpeg')
         if(spawnSync(encoder,['-version']).status!==0)throw Error('Install ffmpeg or set FILM_FFMPEG')
-        const [start,count]=command==='proof'?[plan.start,plan.count]:[0,sim.frames.length]
+        const [start,count]=command==='proof'?[plan.start,plan.count]:[0,visible.frames.length]
         ff=spawn(encoder,['-loglevel','error','-y','-f','image2pipe','-framerate',String(sim.fps),'-i','-','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',staged],{stdio:['pipe','inherit','inherit']})
         const done=once(ff,'close')
         let failure

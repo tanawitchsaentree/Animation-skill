@@ -1,0 +1,186 @@
+{
+  "duration": 16,
+  "systems": [
+    "recast-navigation",
+    "rapier-physics",
+    "three-renderer",
+    "animation-mixer",
+    "json-director"
+  ],
+  "review": {
+    "type": "environment",
+    "stillAt": 7.3,
+    "proofAt": 6,
+    "poseStills": [
+      2,
+      13
+    ],
+    "mustSee": [
+      "Single red hiker, visible fork and rocky creek",
+      "Follow the left trail, stop and look back"
+    ]
+  },
+  "camera": {
+    "position": [
+      -9,
+      20,
+      33
+    ],
+    "target": [
+      0,
+      0.65,
+      0
+    ],
+    "width": 720,
+    "height": 1280,
+    "fov": 34
+  },
+  "stage": [
+    {
+      "center": [
+        0,
+        -0.2,
+        0
+      ],
+      "size": [
+        20,
+        0.4,
+        22
+      ],
+      "visible": false
+    }
+  ],
+  "lighting": {
+    "sky": "#ffeac2",
+    "fog": 0.016,
+    "direction": [
+      -0.72,
+      1,
+      0.27
+    ],
+    "keyColor": "#ffe4ae",
+    "keyIntensity": 7.7,
+    "fillSky": "#cce6ff",
+    "fillGround": "#cab38e",
+    "fillIntensity": 1.48,
+    "scatter": 0.00165
+  },
+  "props": [
+    {
+      "id": "pine",
+      "asset": "rapids-pine-a",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "id": "radio",
+      "asset": "trail-phone",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "owner": "hiker"
+    },
+    {
+      "id": "signal",
+      "owner": "hiker",
+      "asset": "trail-whistle",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "forest": {
+    "seed": 459,
+    "season": "summer",
+    "snowDepth": 0.19,
+    "creek": true,
+    "haze": 0.0042
+  },
+  "cast": [
+    {
+      "template": "camper",
+      "id": "hiker",
+      "position": [
+        0,
+        0.018,
+        0
+      ],
+      "yaw": 0,
+      "coat": "#ff3521"
+    }
+  ],
+  "marks": {
+    "fork": [
+      0,
+      1.45,
+      0
+    ],
+    "left": [
+      -3.27,
+      0,
+      3.8
+    ],
+    "bank": [
+      1.92,
+      0,
+      2.3
+    ],
+    "bend": [
+      4,
+      0,
+      -2
+    ],
+    "water": [
+      4,
+      0,
+      2
+    ],
+    "rocks": [
+      4,
+      0,
+      6
+    ]
+  },
+  "beats": [
+    {
+      "id": "beat0",
+      "actor": "hiker",
+      "action": "play",
+      "clip": "scan",
+      "duration": 4.7,
+      "at": 0
+    },
+    {
+      "id": "beat1",
+      "actor": "hiker",
+      "action": "walk",
+      "at": 5,
+      "target": "left",
+      "speed": 0.97
+    },
+    {
+      "id": "beat2",
+      "actor": "hiker",
+      "after": "beat1",
+      "action": "play",
+      "clip": "scan",
+      "duration": 3
+    },
+    {
+      "id": "beat3",
+      "actor": "hiker",
+      "after": "beat2",
+      "action": "look",
+      "target": "fork",
+      "duration": 1.8
+    }
+  ],
+  "title": "01 • เดินไปเรื่อย ๆ"
+}

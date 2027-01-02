@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // The set and lens are fixed. Integrate direct sunlight through the trees once
 // for each camera, stopping at the visible surface instead of lighting through it.
-export function sunlitForest(renderer, scene, camera, sun, strength, keepDepth=false){
+export function sunlitForest(renderer, scene, camera, sun, strength, keepDepth=false,tilt=false){
   const {x:w,y:h}=renderer.getSize(new T.Vector2())
   const target=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:4})
   target.depthTexture=new T.DepthTexture(w,h)
@@ -33,6 +33,19 @@ export function sunlitForest(renderer, scene, camera, sun, strength, keepDepth=f
         vec4 p=unproject*vec4(st*2.-1.,texture2D(depthMap,st).r*2.-1.,1.);
         vec3 ray=p.xyz/p.w-eye;
         float d=length(ray);
+        ${tilt?`
+        vec3 world=eye+ray;
+        float radius=7.8*smoothstep(2.7,10.,abs(world.z-.36*world.y));
+        if(radius>.1){
+          vec2 texel=1./vec2(textureSize(colorMap,0));
+          for(int j=0;j<24;j++){
+            float a=2.4*float(j);
+            vec2 o=vec2(cos(a),sin(a))*sqrt((float(j)+.5)/24.);
+            c+=texture2D(colorMap,st+texel*radius*o).rgb;
+          }
+          c/=25.;
+        }
+        `:''}
         float span=max(0.,min(d,65.)-23.);
         float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005838))));
         float clear=0.;

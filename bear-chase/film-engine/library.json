@@ -46,6 +46,27 @@
         "source": "assets/Male1_A4_LookAround.bvh",
         "sourceSha256": "0b758b20f06f9fe34e285edfb7f631913e1131941ced51e577e21a1cfc7b2d0f",
         "clipSha256": "33599a0211f306cc0afbd167a58e45a235a174d28930526a99661ab0ef76088b"
+      },
+      "lookRun": {
+        "path": "assets/field/lookRun.animation.json",
+        "clipSha256": "0d4ea91095f133895d3413bb522e6f4ec544c18e0e263874b6c2f0631971a521",
+        "mode": "glance",
+        "metres": 2.063805,
+        "origin": "Look Behind Run.fbx"
+      },
+      "backRun": {
+        "path": "assets/field/backRun.animation.json",
+        "clipSha256": "307aeef2c05ae2ab75abf20dae5ed9b63cdabf4702280aaa262a83b7aa82f558",
+        "mode": "reverse",
+        "metres": 1.70966,
+        "origin": "Running Backward.fbx"
+      },
+      "runTurn": {
+        "path": "assets/field/runTurn.animation.json",
+        "clipSha256": "775cd2c232b0644f366344085249c317caa936940bda7a593a59a5147d63e77f",
+        "mode": "transition",
+        "metres": 3.449287,
+        "origin": "Running To Turn.fbx"
       }
     }
   },
@@ -172,5 +193,115 @@
     "kind": "prop",
     "model": "assets/trail-whistle.glb",
     "sha256": "bea20824144cc562e76cc0350a409ade336d9a0103303b441777dcce1dca02b4"
+  },
+  "trail-pack": {
+    "model": "assets/trail-pack.glb",
+    "kind": "prop",
+    "sha256": "9e5305ba93d58c1b55bf52757cba23c11d090a53583ff6c6da31343f170093f5"
+  },
+  "forest-wolf": {
+    "kind": "actor",
+    "model": "assets/forest-wolf.glb",
+    "sha256": "4bcbfebdee167addb6b2f2dbb52faf52657bb01302a9698b069e13a0ca7c3278",
+    "credit": "Wolf with Animations by 3DHaupt, CC BY-NC-SA 4.0, https://sketchfab.com/3d-models/wolf-with-animations-f3769a474a714ebbbaca0d97f9b0a5a0",
+    "clips": {
+      "walk": {
+        "embedded": "02_walk",
+        "metres": 1.052
+      },
+      "run": {
+        "embedded": "01_Run",
+        "metres": 3.262
+      },
+      "creep": {
+        "embedded": "03_creep",
+        "metres": 1.056
+      },
+      "idle": {
+        "embedded": "04_Idle"
+      }
+    }
+  },
+  "trex": {
+    "model": "assets/field/trex.glb",
+    "kind": "actor",
+    "sha256": "fd646d01da6053e69b155a50e4aabbcb9ac5b412479c092d78e5d84522beb61c",
+    "clips": {
+      "idle": {
+        "embedded": "sk90_idle_tyrannosaurus",
+        "duration": 3.200000047683716
+      },
+      "walk": {
+        "embedded": "sk90_move_tyrannosauruswalk",
+        "duration": 2.3333332538604736,
+        "metres": 4.75298
+      },
+      "run": {
+        "embedded": "sk90_move_tyrannosaurusrun",
+        "duration": 0.8333333134651184,
+        "metres": 5.80746
+      },
+      "roar": {
+        "embedded": "sk90_tyrannosaurus_roar",
+        "duration": 4
+      }
+    },
+    "optional": true,
+    "credit": {
+      "author": "Ziggertron (https://sketchfab.com/ziggertron)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/jurassic-park-the-game-tyrannosaurus-rex-254f1f35fc5f480ca7bdb7a70733087d",
+      "title": "Jurassic Park the Game - Tyrannosaurus Rex"
+    }
+  },
+  "moose": {
+    "model": "assets/field/moose.glb",
+    "kind": "actor",
+    "sha256": "5386e5126ecbb02956be1b291a1157cff95a7e22c03018f399c8296d20e8e86c",
+    "clips": {
+      "idle": {
+        "embedded": "Idle",
+        "duration": 6.6666669845581055
+      },
+      "walk": {
+        "embedded": "WalkForward",
+        "duration": 1,
+        "metres": 1.64114
+      },
+      "run": {
+        "embedded": "Gallop",
+        "duration": 0.6000000238418579,
+        "metres": 4.32522
+      },
+      "trot": {
+        "embedded": "Trot",
+        "duration": 0.6666666865348816,
+        "metres": 2.32221
+      },
+      "graze": {
+        "embedded": "Grazing",
+        "duration": 10.000000953674316
+      }
+    },
+    "optional": true,
+    "credit": {
+      "author": "eyork4633 (https://sketchfab.com/eyork4633)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/lose-the-moose-4e1afd1297e7483bbdafc0a169f86f6a",
+      "title": "Lose-the-moose"
+    }
+  },
+  "pcx": {
+    "model": "assets/field/pcx.glb",
+    "kind": "prop",
+    "sha256": "d695ced6e40b078b1bdc877191f7855519f87fdaff7f2e1e2cea9c8dc827b149",
+    "clips": {},
+    "optional": true,
+    "credit": {
+      "author": "DevanirGrau (https://sketchfab.com/devanirgrau)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/honda-pcx-cb4b2c153e204b88bd3848af1157eb47",
+      "title": "Honda PCX"
+    }
   }
 }

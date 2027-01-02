@@ -1,4 +1,10 @@
-import {clipPose,footwork} from './footwork.mjs'
+import {encounter} from './encounter-motion.mjs'
+import {managed,camperPlan} from './camper-motion.mjs'
+import {requireMotion} from './motion-audit.mjs'
+import {habitat} from './habitat.mjs'
+import {packMotion} from './wind.mjs'
+import {wildlifePath} from './wildlife-path.mjs'
+import {clipPose,footwork,sit} from './footwork.mjs'
 import {performer} from './performance.mjs'
 import {setupForest} from './forest.mjs'
 import * as T from 'three'
@@ -52,14 +58,26 @@ export async function start({shot,library,sim},mount=document.body,manual=false)
     scene.add(floor,grid)
   }
   const models=new Map(),actors=new Map()
+  const used=new Set([...shot.actors,...(shot.props??[])].map(o=>o.asset))
   for(const [key,item] of Object.entries(library)){
-    const model=await new GLTFLoader().parseAsync(Uint8Array.from(atob(item.bytes),c=>c.charCodeAt(0)).buffer,'')
+    if(shot.forest&&!used.has(key))continue
+    const loader=new GLTFLoader()
+    if(shot.actors.some(a=>a.asset===key&&a.asset==='forest-wolf'))loader.register(parser=>({
+      name:'KHR_materials_pbrSpecularGlossiness',beforeRoot(){
+        for(const m of parser.json.materials??[]){
+          const spec=m.extensions?.KHR_materials_pbrSpecularGlossiness
+          if(spec)m.pbrMetallicRoughness={baseColorTexture:spec.diffuseTexture,metallicFactor:0,roughnessFactor:.88}
+        }
+      }
+    }))
+    const model=await loader.parseAsync(item.buffer??Uint8Array.from(atob(item.bytes),c=>c.charCodeAt(0)).buffer,'')
     model.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true})
     models.set(key,model)
   }
   const rapids=shot.rapids?addRapids(scene,shot.rapids,models,renderer,camera):null
   const drawRapidsLook=rapids?createRapidsLook(renderer,camera,shot.rapids.fill):null
   const items=new Map()
+  let land
   for(const prop of shot.props??[]){
     if(shot.forest&&(!shot.directed||prop.id==='pine'))continue
     const obj=clone(models.get(prop.asset).scene)
@@ -67,34 +85,80 @@ export async function start({shot,library,sim},mount=document.body,manual=false)
       if(!items.has(prop.owner))items.set(prop.owner,new Map())
       items.get(prop.owner).set(prop.asset,obj)
     }
-    obj.position.fromArray(prop.position);obj.rotation.y=prop.yaw??0;obj.scale.multiplyScalar(prop.scale??1);scene.add(obj)
+    obj.position.fromArray(prop.position);obj.rotation.y=prop.yaw??0;obj.scale.multiplyScalar(prop.scale??1)
+    if(prop.grounded&&shot.responsive){
+      land??=habitat(shot.forest)
+      const {x,z}=obj.position,d=.65*(prop.scale??1),a=prop.yaw??0
+      const h=s=>land.height(x+s*Math.cos(a),z-s*Math.sin(a))
+      obj.position.y=(h(d)+h(-d))*.5+.005
+      obj.rotation.set(0,a,Math.atan2(h(d)-h(-d),2*d),'YXZ')
+    }
+    scene.add(obj)
   }
   for(const actor of shot.actors){
     const model=models.get(actor.asset), obj=clone(model.scene), pivot=new T.Group()
     obj.scale.multiplyScalar(actor.scale??1);obj.rotation.y=actor.forwardOffset??0
+    if(actor.groundOffset!=null)obj.position.y=actor.groundOffset
+    if(actor.reach)obj.traverse(o=>{
+      if(o.isSkinnedMesh)o.frustumCulled=false
+      // Some viewers export baked unlit skin. Let opaque skin share
+      // the forest sun and shade, retaining the original UVs and colour.
+      const mat=o.material
+      if(mat?.isMeshBasicMaterial&&!mat.transparent){
+        o.material=new T.MeshStandardMaterial({map:mat.map,color:mat.color,side:mat.side,roughness:.87,metalness:0})
+      }
+    })
+    if(actor.asset==='forest-wolf'){
+      obj.position.y=actor.groundOffset
+      obj.traverse(o=>{
+        if(o.name.startsWith('Plane_'))o.visible=false
+        if(!o.isMesh)return
+        o.frustumCulled=false;o.material.side=T.DoubleSide
+        if(o.name==='Object_7'){o.material.alphaTest=.43;o.material.transparent=false}
+      })
+    }
     pivot.add(obj);scene.add(pivot)
     const mixer=new T.AnimationMixer(obj), actions=new Map()
     for(const [name,spec] of Object.entries(library[actor.asset].clips)){
       actions.set(name,mixer.clipAction(resolveClip(model,spec,spec.external)))
     }
+    if(managed(shot,actor)){
+      const rig={pivot,mixer,actions}
+      const plan=camperPlan({scene,rig,props:items.get(actor.id)??new Map(),actor,land:land??=habitat(shot.forest),shot,sim})
+      requireMotion(actor.id,plan.audit)
+      actors.set(actor.id,{...rig,bodyPlan:plan.draw})
+      continue
+    }
     const head=actor.gaze?obj.getObjectByName(actor.gaze.bone):null
     const perform=shot.directed&&actor.asset==='camper'?performer(pivot,actor,items.get(actor.id)??new Map()):null
     const plant=perform?footwork({pivot,mixer,actions},sim,actor):null
-    actors.set(actor.id,{plant,perform,pivot,mixer,actions,look:actor.gaze,head,baseHead:head?.quaternion.clone()})
+    if(actor.layers)throw Error('Wardrobe cues require shared terrain')
+    actors.set(actor.id,{motion:perform&&shot.forest?.wind?packMotion(sim,actor,shot.forest.wind):null,seat:actor.seat,path:wildlifePath(actor),plant,perform,pivot,mixer,actions,look:actor.gaze,head,baseHead:head?.quaternion.clone()})
   }
   const drawForest=shot.forest?setupForest(scene,models,renderer,camera,shot,actors,sun,sim):null
+  const reaction=shot.acting?.animal?encounter(shot,actors,items,sim,land):null
   const viewAxis=new T.Vector3(), aimRotation=new T.Quaternion(), parentRotation=new T.Quaternion()
+  const count=sim.cut?.count??sim.frames.length
   function draw(frame){
-    const i=Math.min(sim.frames.length-1,Math.max(0,frame))
+    const i=(sim.cut?.start??0)+Math.min(count-1,Math.max(0,frame))
     const seconds=i/sim.fps
+    reaction?.restore()
     rapids?.seek(seconds)
     for(const [id,rig] of actors){
+      if(rig.bodyPlan){rig.bodyPlan(i);continue}
       const {perform,plant,look,head,baseHead}=rig
-      const state=sim.frames[i][id]
+      const sample=sim.frames[i][id]
+      const state=rig.path?rig.path(sample,seconds):sample
       if(head)head.quaternion.copy(baseHead)
-      clipPose(rig,sim,id,i,shot.forest||shot.directed?15:6)
+      if(rig.path){
+        rig.pivot.position.fromArray(state.position)
+        rig.pivot.rotation.set(state.pitch??0,state.yaw,state.bank??0,'YXZ')
+        const action=rig.actions.get(state.action)
+        action.reset().play();action.time=state.phase%action.getClip().duration;rig.mixer.update(0)
+      }else clipPose(rig,sim,id,i,sample.pitch!==undefined?6:shot.forest||shot.directed?15:6)
       plant?.(i)
-      perform?.(state)
+      if(rig.seat)sit(rig.pivot,rig.seat,seconds)
+      perform?.(state,seconds,rig.motion?.(i))
       if(head){
         // Work from the clip's pose and apply a small downward turn in actor space.
         baseHead.copy(head.quaternion)
@@ -104,16 +168,17 @@ export async function start({shot,library,sim},mount=document.body,manual=false)
         head.quaternion.premultiply(aimRotation.setFromAxisAngle(viewAxis,pitch))
       }
     }
+    reaction?.draw(i)
     if(drawForest)return drawForest(seconds)
     rapids?.capture()
     if(drawRapidsLook)drawRapidsLook(scene)
     else renderer.render(scene,camera)
   }
-  if(manual)return {draw,dispose(){renderer.dispose();renderer.forceContextLoss()}}
+  if(manual)return {draw,dispose(){drawForest?.dispose();renderer.dispose();renderer.forceContextLoss()}}
   window.drawFilmFrame=draw;draw(0);window.filmReady=true
   if(!location.hash.includes('export')){
     const start=performance.now()
-    function loop(now){draw(Math.floor((now-start)*sim.fps/1000)%sim.frames.length);requestAnimationFrame(loop)}
+    function loop(now){draw(Math.floor((now-start)*sim.fps/1000)%count);requestAnimationFrame(loop)}
     requestAnimationFrame(loop)
   }
 }

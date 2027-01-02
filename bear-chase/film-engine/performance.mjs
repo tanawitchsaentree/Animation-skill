@@ -1,3 +1,4 @@
+import {shapeHands} from './hands.mjs'
 import * as T from 'three'
 const world=o=>o.getWorldPosition(new T.Vector3())
 const rotation=o=>o.getWorldQuaternion(new T.Quaternion())
@@ -28,7 +29,8 @@ export function performer(pivot,spec,props){
     const next=p.clone().invert().multiply(delta).multiply(p).multiply(joint.quaternion)
     joint.quaternion.slerp(next,w)
   }
-  return state=>{
+  const grip=spec.grip?shapeHands(rig):null
+  return (state,seconds=0,motion)=>{
     for(const item of props.values())item.visible=false
     const {gesture:g,elapsed:t,duration}=state
     const smooth=T.MathUtils.smoothstep
@@ -40,7 +42,13 @@ export function performer(pivot,spec,props){
     bone('Spine01').rotateY(state.headYaw*.22)
     bone('Head').rotateX(state.headPitch*.7)
     bone('neck').rotateX(state.headPitch*.3)
-    if(!g)return
+    const bag=props.get('trail-pack')
+    if(bag){
+      fitPack(pivot,bag,motion)
+      bag.visible=true
+    }
+    const settle=()=>grip?.(pivot,state,spec.seat?smooth(seconds,spec.seat.at,spec.seat.at+spec.seat.seconds):0,w)
+    if(!g){settle();return}
     const u=t/duration
     if(g==='nod'){
       // One asymmetric dip, then a small rebound and settle.
@@ -52,8 +60,8 @@ export function performer(pivot,spec,props){
     if(g==='wave'||g==='point'){
       const wave=g==='wave'
       const ready=wave?1:1-smooth(Math.abs(state.aimYaw),.4,1.4)
-      const reach=envelope(.065,.19,.22)*ready
-      const wrist=envelope(.115,.17,.19)*ready
+      const reach=envelope(.045,.30,.31)*ready
+      const wrist=envelope(.12,.27,.26)*ready
       bone('Spine01').rotateY(.19*reach)
       bone('Spine02').rotateZ(-.055*reach)
       const swing=Math.sin(tempo*t*8.3-.6*u*u)
@@ -66,7 +74,7 @@ export function performer(pivot,spec,props){
     }
     if(['call','read','whistle'].includes(g)){
       const read=g==='read',call=g==='call'
-      const target=world(bone('Head')).add(new T.Vector3(...(read?[-.04,-.29,.34]:call?[-.13,.025,.04]:[-.025,-.048,.18])).applyQuaternion(pivot.quaternion))
+      const target=world(bone('Head')).add(new T.Vector3(...(read?[-.04,-.29,.34]:call?[-.13,grip?-.065:.025,.04]:[-.025,grip?-.129:-.048,.18])).applyQuaternion(pivot.quaternion))
       const shoulder=world(bone('RightArm')),elbow=world(bone('RightForeArm')),wrist=world(bone('RightHand'))
       const a=shoulder.distanceTo(elbow),b=elbow.distanceTo(wrist),axis=target.sub(shoulder)
       const len=T.MathUtils.clamp(axis.length(),Math.abs(a-b)+.001,a+b-.001)
@@ -82,5 +90,19 @@ export function performer(pivot,spec,props){
       item.position.copy(world(bone('RightHand'))).add(new T.Vector3(.018,.054,0).applyQuaternion(pivot.quaternion))
       item.quaternion.copy(pivot.quaternion);item.rotateY(call?1.5:0);item.rotateX(read?-.5:0)
     }
+    settle()
+  }
+}
+
+export function fitPack(pivot,bag,motion){
+  const bone=n=>pivot.getObjectByName(n)
+  const up=world(bone('neck')).sub(world(bone('Hips'))).normalize()
+  const across=world(bone('LeftArm')).sub(world(bone('RightArm'))).normalize()
+  const front=new T.Vector3().crossVectors(across,up).normalize()
+  bag.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(across,front.clone().cross(across),front))
+  bag.position.copy(world(bone('neck'))).addScaledVector(up,-.216).addScaledVector(front,-.195)
+  if(motion){
+    bag.position.addScaledVector(across,motion[0]).addScaledVector(up,motion[1])
+    bag.rotateZ(-motion[0]*2.2)
   }
 }

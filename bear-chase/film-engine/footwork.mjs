@@ -9,13 +9,32 @@ const sides=['Left','Right']
 // Sample the same crossfade at any time, including out-of-order still requests.
 export function clipPose({pivot,mixer,actions},sim,id,i,blendFrames){
   const state=sim.frames[i][id]
-  pivot.position.fromArray(state.position);pivot.rotation.y=state.yaw
+  pivot.position.fromArray(state.position)
+  if(state.pitch!==undefined)pivot.rotation.set(state.pitch,state.yaw,0,'YXZ')
+  else pivot.rotation.y=state.yaw
   mixer.stopAllAction()
   let first=i
   while(first>0&&i-first<blendFrames-1&&sim.frames[first-1][id].action===state.action)first--
   const weight=first>0?ease(i-first+1,0,blendFrames):1
   function pose(key,phase,w){
     const a=actions.get(key);a.reset().play();a.time=phase%a.getClip().duration;a.setEffectiveWeight(w)
+  }
+  if(state.motor){
+    const {cycle,mix,move,gait='run',transition}=state.motor
+    if(transition){
+      const {name,time,weight}=transition
+      pose('stand',i/sim.fps,1-weight)
+      pose(name,Math.min(time,actions.get(name).getClip().duration-1e-5),weight)
+      mixer.update(0)
+      return
+    }
+    // One continuous phase for the two measured cycles. Never restart a
+    // clip when speed crosses a threshold or the camera cuts.
+    pose('stand',i/sim.fps,1-move)
+    for(const [key,w] of [['walk',1-mix],[gait,mix]])
+      if(w*move>0)pose(key,cycle*actions.get(key).getClip().duration,w*move)
+    mixer.update(0)
+    return
   }
   if(weight<1){
     const old=sim.frames[first-1][id]
@@ -30,7 +49,7 @@ function aim(joint,child,dir){
   joint.quaternion.premultiply(q.clone().invert().multiply(delta).multiply(q))
 }
 
-function reach({hip,knee,ankle},target,pole,orientation){
+export function reach({hip,knee,ankle},target,pole,orientation){
   const a=pos(hip),b=pos(knee),c=pos(ankle)
   const axis=target.clone().sub(a),l1=b.distanceTo(a),l2=c.distanceTo(b)
   const d=T.MathUtils.clamp(axis.length(),Math.abs(l1-l2)+.0001,l1+l2-.00001)
@@ -53,20 +72,28 @@ export function footwork(rig,sim,spec){
   const span=Math.round(.255*sim.fps)
   let planted,step,previous,settle=0
   for(const [i,f] of frames.entries()){
-    const moving=f.action==='walk'
+    const moving=f.action==='walk'||f.motor&&f.action!=='stand'
     const still=f.action==='stand'
     if(!still||previous!=='stand')planted=null
-    if(previous==='walk'&&!f.feet)settle=14
+    // Wait for the captured sprint to fade before choosing the
+    // planted idle feet. Otherwise a mid-air split becomes the stance.
+    if((previous==='walk'||previous==='run'&&!f.motor)&&!f.feet)settle=14
     previous=f.action
     if(f.feet||(!still&&!moving)){step=null;settle=0;continue}
     if(moving||settle>0){
       clipPose(rig,sim,id,i,15)
       const feet=legs.map(({ankle,toe})=>{
         const p=pos(ankle)
+        if(f.motor?.strideScale<1){
+          const forward=new T.Vector3(0,0,1).applyQuaternion(pivot.quaternion)
+          const length=p.clone().sub(pivot.position).dot(forward)
+          p.addScaledVector(forward,length*(f.motor.strideScale-1)*f.motor.move)
+        }
         const gap=Math.min(p.y-.115*scale,pos(toe).y-.049*scale)-f.position[1]
         return {p,gap}
       })
-      const drop=Math.min(...feet.map(x=>x.gap))
+      const low=Math.min(...feet.map(x=>x.gap))
+      const drop=low-Math.max(0,low)*(f.motor?.mix??0)
       plan[i]={drop,feet:feet.map(({p,gap})=>({target:p,contact:gap-drop<.014*scale}))}
       settle=Math.max(0,settle-1)
       step=null
@@ -146,10 +173,34 @@ export function footwork(rig,sim,spec){
     hips.position.copy(hips.parent.worldToLocal(center))
     legs.forEach((leg,k)=>{
       const foot=feet[k]
-      if(drop!==undefined&&!foot.contact&&!lower)return
+      if(drop!==undefined&&!foot.contact&&!lower&&!(frames[i].motor?.strideScale<1))return
       const pole=new T.Vector3(k?-.125:.125,0,1).applyQuaternion(pivot.quaternion)
       reach(leg,targets[k],pole,foot.orientation??rot(leg.ankle))
     })
     return feet
   }
+}
+
+// Lower the pelvis behind the planted ankles, then brace the hands on the thighs.
+export function sit(pivot,seat,time){
+ const u=ease(time,seat.at,seat.at+seat.seconds)
+ if(!u)return
+ const bone=n=>pivot.getObjectByName(n),hips=bone('Hips')
+ const local=(x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(pivot.quaternion)
+ const legs=sides.map(s=>({hip:bone(s+'UpLeg'),knee:bone(s+'Leg'),ankle:bone(s+'Foot')}))
+ const support=legs.map(l=>[pos(l.ankle),rot(l.ankle)])
+ const base=pivot.position.clone().add(local(0,seat.height+.173,-seat.back))
+ const center=pos(hips).lerp(base,u)
+ hips.position.copy(hips.parent.worldToLocal(center))
+ const chest=bone('Spine01'),lean=.43*Math.sin(u*Math.PI)+.14*u
+ const q=rot(chest.parent)
+ chest.quaternion.premultiply(q.clone().invert().multiply(new T.Quaternion().setFromAxisAngle(local(1,0,0),lean)).multiply(q))
+ for(let i=0;i<2;i++){
+   const sign=i?-1:1,leg=legs[i],s=sides[i]
+   reach(leg,support[i][0],local(sign*.19,0,1),support[i][1])
+   const arm={hip:bone(s+'Arm'),knee:bone(s+'ForeArm'),ankle:bone(s+'Hand')}
+   const rest=pos(leg.knee).add(local(.027*sign,.105,-.084))
+   const target=pos(arm.ankle).lerp(rest,u);target.y+=.13*Math.sin(Math.PI*u)
+   reach(arm,target,local(.55*sign,-1,-.66),rot(arm.ankle))
+ }
 }

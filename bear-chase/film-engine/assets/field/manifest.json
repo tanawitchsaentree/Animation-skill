@@ -1,0 +1,83 @@
+{
+  "originalBytes": 67140628,
+  "cookedBytes": 10348052,
+  "files": {
+    "Look Behind Run.fbx": {
+      "bytes": 2089616,
+      "sha256": "377e78e91a6689e5b044d0d46de192a15fe79fe9f6d5ea1a782396a5c3c3c2eb",
+      "motion": "33c5b9710ed57def617a2cbe8798b1f13ae4676e793fff7f3d79896b0015c838"
+    },
+    "Running Backward.fbx": {
+      "bytes": 2109024,
+      "sha256": "8449505ebd468f68cdaf3281d2e04e7ab9be2c3a1abf8d4d4f10778fa4eaeeb6",
+      "motion": "1c955b4b95f8dc659de8064b26a6817dc069de35a95671b5e461d6d3dffbc46f"
+    },
+    "Running To Turn.fbx": {
+      "bytes": 2332352,
+      "sha256": "f9dd641c3533f893469ce0cb62eb155e13cb9c26cb15319512b30d0bdc3a7c46",
+      "motion": "19de55078bc0030ff6c5f5c66bac0e41ac02d46ba197f8249a9e2f96038fda52"
+    },
+    "Running To Turn (1).fbx": {
+      "bytes": 2332352,
+      "sha256": "fa1d066d0dce8fbdd33eeafec8a627efb9027f26e461d722a8fcd0e3b5fdb642",
+      "motion": "19de55078bc0030ff6c5f5c66bac0e41ac02d46ba197f8249a9e2f96038fda52",
+      "duplicateOf": "Running To Turn.fbx"
+    },
+    "jurassic_park_the_game_-_tyrannosaurus_rex.glb": {
+      "bytes": 36998316,
+      "sha256": "aed6bf170e412ca1128bad3927e997e7d641bd9703a1544f132e655655a63bda",
+      "triangles": 11402,
+      "clips": 147,
+      "joints": 141
+    },
+    "lose-the-moose.glb": {
+      "bytes": 4765116,
+      "sha256": "d329433e57813ae77760a42b7e698a96b23008f3d2a9fd76c27e28dc1bff38f5",
+      "triangles": 4286,
+      "clips": 20,
+      "joints": 61
+    },
+    "honda_pcx.glb": {
+      "bytes": 16513852,
+      "sha256": "02bec16a1ae52ea4c3a95e77494dc8a9a6451912f8977bed18186bc1477f3810",
+      "triangles": 463852,
+      "clips": 2,
+      "joints": 0
+    }
+  },
+  "outputs": {
+    "assets/field/lookRun.animation.json": {
+      "bytes": 48166,
+      "sha256": "0d4ea91095f133895d3413bb522e6f4ec544c18e0e263874b6c2f0631971a521"
+    },
+    "assets/field/backRun.animation.json": {
+      "bytes": 41187,
+      "sha256": "307aeef2c05ae2ab75abf20dae5ed9b63cdabf4702280aaa262a83b7aa82f558"
+    },
+    "assets/field/runTurn.animation.json": {
+      "bytes": 144959,
+      "sha256": "775cd2c232b0644f366344085249c317caa936940bda7a593a59a5147d63e77f"
+    },
+    "assets/field/trex.glb": {
+      "bytes": 3968608,
+      "sha256": "fd646d01da6053e69b155a50e4aabbcb9ac5b412479c092d78e5d84522beb61c",
+      "triangles": 11402,
+      "clips": 4,
+      "joints": 141
+    },
+    "assets/field/moose.glb": {
+      "bytes": 2622892,
+      "sha256": "5386e5126ecbb02956be1b291a1157cff95a7e22c03018f399c8296d20e8e86c",
+      "triangles": 4286,
+      "clips": 5,
+      "joints": 61
+    },
+    "assets/field/pcx.glb": {
+      "bytes": 3522240,
+      "sha256": "d695ced6e40b078b1bdc877191f7855519f87fdaff7f2e1e2cea9c8dc827b149",
+      "triangles": 87472,
+      "clips": 2,
+      "joints": 0
+    }
+  }
+}

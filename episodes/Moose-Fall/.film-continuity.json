@@ -1,0 +1,34 @@
+{
+  "reference": "Peej v4 / A",
+  "camera": {
+    "position": [
+      9.94063796057305,
+      34.75,
+      32.5143617027432
+    ],
+    "target": [
+      0,
+      0.75,
+      0
+    ],
+    "width": 720,
+    "height": 1280,
+    "fov": 23
+  },
+  "actor": {
+    "id": "hiker",
+    "asset": "camper",
+    "coat": "#ff3521",
+    "grip": true,
+    "height": 1.75,
+    "framing": "miniature-human"
+  },
+  "pack": {
+    "id": "rucksack",
+    "asset": "trail-pack"
+  },
+  "hashes": {
+    "camper": "940444190abb1f3731675678277e9c3f27be1783966987f0a02ccd9fd1405193",
+    "trail-pack": "9e5305ba93d58c1b55bf52757cba23c11d090a53583ff6c6da31343f170093f5"
+  }
+}

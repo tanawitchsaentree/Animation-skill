@@ -1,5 +1,7 @@
+import {cutView} from './take.mjs'
 import {PerspectiveCamera,Vector3} from "three"
 export function planReview(shot, sim) {
+  sim=cutView(sim)
   const plan = shot.review
   if (!plan || !Array.isArray(plan.mustSee) || !plan.mustSee.length ||
       plan.mustSee.some(s => typeof s !== 'string' || !s.trim()) ||

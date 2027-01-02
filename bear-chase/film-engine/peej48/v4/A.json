@@ -1,0 +1,230 @@
+{
+  "duration": 7.967,
+  "systems": [
+    "recast-navigation",
+    "rapier-physics",
+    "three-renderer",
+    "animation-mixer",
+    "json-director"
+  ],
+  "review": {
+    "type": "environment",
+    "stillAt": 4,
+    "proofAt": 2.53,
+    "poseStills": [
+      0.2,
+      7.5,
+      3.5
+    ],
+    "mustSee": [
+      "One red camper with backpack at locked 45 degrees",
+      "Approach dry fork and scan both branches",
+      "Oblique wide lens with soft front boughs, sunlit midground and distant canopy",
+      "Relaxed wrists, curved fingers and wind-driven foliage",
+      "question accent visible without covering the actor"
+    ],
+    "exclusions": [
+      "No animals, rescuer or crossing the river"
+    ]
+  },
+  "camera": {
+    "position": [
+      9.94063796057305,
+      34.75,
+      32.5143617027432
+    ],
+    "target": [
+      0,
+      0.75,
+      0
+    ],
+    "width": 720,
+    "height": 1280,
+    "fov": 23
+  },
+  "stage": [
+    {
+      "center": [
+        0,
+        -0.2,
+        0
+      ],
+      "size": [
+        20,
+        0.4,
+        22
+      ],
+      "visible": false
+    }
+  ],
+  "lighting": {
+    "sky": "#ffeac2",
+    "fog": 0.016,
+    "direction": [
+      -0.72,
+      1,
+      0.27
+    ],
+    "keyColor": "#ffe4ae",
+    "keyIntensity": 7.7,
+    "fillSky": "#cce6ff",
+    "fillGround": "#cab38e",
+    "fillIntensity": 1.48,
+    "scatter": 0.00165
+  },
+  "props": [
+    {
+      "id": "pine",
+      "asset": "rapids-pine-a",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "id": "radio",
+      "asset": "trail-phone",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "owner": "hiker"
+    },
+    {
+      "id": "signal",
+      "owner": "hiker",
+      "asset": "trail-whistle",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rucksack",
+      "asset": "trail-pack",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "owner": "hiker"
+    }
+  ],
+  "forest": {
+    "seed": 459,
+    "season": "summer",
+    "snowDepth": 0.19,
+    "creek": false,
+    "haze": 0.0042,
+    "landscape": "junction",
+    "foreground": {
+      "azimuth": 0.29670597283903605,
+      "center": 0
+    },
+    "wind": {
+      "speed": 2.35,
+      "bursts": 4.2,
+      "start": 0
+    }
+  },
+  "cast": [
+    {
+      "template": "camper",
+      "id": "hiker",
+      "position": [
+        0,
+        0.018,
+        2.6
+      ],
+      "yaw": 3.141592653589793,
+      "coat": "#ff3521",
+      "grip": true
+    }
+  ],
+  "marks": {
+    "fork": [
+      0,
+      1.45,
+      0
+    ],
+    "left": [
+      -3,
+      1.4,
+      -3.5
+    ],
+    "bank": [
+      1.92,
+      0,
+      2.3
+    ],
+    "bend": [
+      4,
+      0,
+      -2
+    ],
+    "water": [
+      4,
+      0,
+      2
+    ],
+    "rocks": [
+      4,
+      0,
+      6
+    ],
+    "goal": [
+      0,
+      0,
+      0
+    ],
+    "back": [
+      0,
+      1.3,
+      5
+    ]
+  },
+  "beats": [
+    {
+      "actor": "hiker",
+      "id": "b0",
+      "at": 0,
+      "action": "walk",
+      "target": "goal",
+      "speed": 1.08
+    },
+    {
+      "actor": "hiker",
+      "id": "b1",
+      "after": "b0",
+      "action": "play",
+      "clip": "scan",
+      "duration": 3.1
+    },
+    {
+      "actor": "hiker",
+      "id": "b2",
+      "after": "b1",
+      "action": "look",
+      "target": "left",
+      "duration": 1.8
+    }
+  ],
+  "title": "junction",
+  "marksFX": [
+    {
+      "actor": "hiker",
+      "kind": "question",
+      "at": 3.16,
+      "duration": 1.04,
+      "bone": "Head",
+      "offset": [
+        27,
+        -27
+      ],
+      "tilt": 0.18
+    }
+  ]
+}

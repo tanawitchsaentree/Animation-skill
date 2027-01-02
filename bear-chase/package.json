@@ -15,6 +15,11 @@
     "film:test": "node --test film-engine/*.test.mjs && node film-engine/film.mjs check film-engine/walking-contact.json && node film-engine/film.mjs check film-engine/salmon-rapids.json",
     "studio": "node film-engine/film.mjs studio film-engine/ensemble.json out/Actor-Studio.html",
     "studio:test": "node --test film-engine/acting.test.mjs film-engine/director.test.mjs film-engine/lost.test.mjs film-engine/snow.test.mjs && node film-engine/film.mjs check film-engine/ensemble.json && node film-engine/film.mjs check film-engine/ensemble.json --season=winter",
-    "studio:smoke": "cd film-engine && node studio-smoke.mjs ../out/Actor-Studio.html"
+    "studio:smoke": "cd film-engine && node studio-smoke.mjs ../out/Actor-Studio.html",
+    "doctor": "node film-engine/doctor.mjs",
+    "direct": "node film-engine/direct-forest.mjs",
+    "studio:forest": "node film-engine/film.mjs studio film-engine/responsive/encounter.json out/Forest-Studio.html",
+    "forest:smoke": "node film-engine/responsive-smoke.mjs out/Forest-Studio.html",
+    "forest:check": "node film-engine/film.mjs check film-engine/responsive/encounter.json && node film-engine/film.mjs check film-engine/responsive/encounter.json --season=winter"
   }
 }

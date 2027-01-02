@@ -1,5 +1,8 @@
 # Shared miniature film workflow
 
+For new episodes, include the relevant [wind, lighting and physics checks](../../docs/miniature/realism.md) in review.mustSee before blocking. Record what the still shows separately from what the motion proof demonstrates.
+
+
 For **still review**, run only check and still. Set review.poseStills to additional timestamps in seconds for individually rendered PNGs. Use [the user's distance guide](../../docs/miniature/references/camera-distance.png). Set framing to `miniature-human` for each human. The environment camper is checked automatically. The engine projects standing height every frame, with 5.8–7% allowed to accommodate perspective along the approach. Inspect actual silhouettes, foot contact and occlusion too.
 
 From the repo root run `./setup.sh film` with Node 20+ and npm. Use FFmpeg with

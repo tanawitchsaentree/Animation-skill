@@ -38,7 +38,7 @@ export class Snowpack{
   }
   // An oriented sole sinks to the pressure limit. Deposit part of the
   // displaced powder along the sidewalls and toe, compact the remainder.
-  press({x,z,yaw,pressure,drag=false}){
+  press({x,z,yaw,pressure,drag=false,paw=false}){
     if(!(pressure>0))return 0
     const c=Math.cos(yaw),s=Math.sin(yaw)
     const i0=Math.round(x/CELL),j0=Math.round(z/CELL)
@@ -48,12 +48,17 @@ export class Snowpack{
       const dx=i*CELL-x,dz=j*CELL-z
       const u=c*dx-s*dz,v=s*dx+c*dz
       const grain=.006*Math.sin(i*3.17+j*.7)*Math.cos(j*1.57)
-      const d=Math.hypot(u*(drag?1.2:1-.92*v),Math.max(0,Math.abs(v)-(drag?.032:.084)))+grain
+      // Normalize pad and four toes to the same rim kernel as a boot.
+      const d=paw?Math.min(
+        Math.hypot(u*1.75,(v+.018)*2.1),
+        Math.hypot((Math.abs(u)-.017)*4.1,(v-.039)*3.35),
+        Math.hypot((Math.abs(u)-.045)*4.6,(v-.014)*3.8)
+      )+grain:Math.hypot(u*(drag?1.2:1-.92*v),Math.max(0,Math.abs(v)-(drag?.032:.084)))+grain
       if(d>.157)continue
       const old=this.delta(i,j)
       if(d<.084){
         const edge=Math.min(1,(.084-d)/.045)
-        const tread=.95+.05*Math.cos(142*v)
+        const tread=paw?1:.95+.05*Math.cos(142*v)
         const next=-depthAt(i*CELL,j*CELL,this.depth)*.74*pressure*edge*tread
         if(next<old-1e-6){this.write(i,j,next);moved+=old-next}
       }else if(old>=0){

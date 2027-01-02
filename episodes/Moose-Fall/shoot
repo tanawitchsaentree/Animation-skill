@@ -1,0 +1,8 @@
+set -eu
+mode=$1
+shift
+for k in "$@"; do
+ dest=()
+ if [ "$mode" = render ]; then dest=("$m/out/$k/cut.mp4");fi
+ if node film.mjs "$mode" "$m/$k.json" ${dest[@]+"${dest[@]}"} > "$m/$mode-$k.log" 2>"$m/$mode-$k.err";then echo "$mode $k ok";else head -c 520 "$m/$mode-$k.err";fi
+done

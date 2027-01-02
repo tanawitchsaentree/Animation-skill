@@ -1,0 +1,218 @@
+{
+  "duration": 16.266666666666666,
+  "systems": [
+    "recast-navigation",
+    "rapier-physics",
+    "three-renderer",
+    "animation-mixer",
+    "json-director"
+  ],
+  "review": {
+    "type": "environment",
+    "stillAt": 4.4,
+    "proofAt": 3.6,
+    "mustSee": [
+      "Hiker spots bull and gives it room",
+      "Autumn understorey and continuous motion",
+      "Red camper, dark moose and legible silhouettes"
+    ],
+    "exclusions": [
+      "Spins, skating, vegetation over faces"
+    ],
+    "poseStills": [
+      0.3,
+      4.2,
+      8.8
+    ]
+  },
+  "camera": {
+    "position": [
+      9.94063796057305,
+      34.75,
+      32.5143617027432
+    ],
+    "target": [
+      0,
+      0.75,
+      0
+    ],
+    "width": 720,
+    "height": 1280,
+    "fov": 23
+  },
+  "stage": [
+    {
+      "center": [
+        0,
+        -0.2,
+        0
+      ],
+      "size": [
+        20,
+        0.4,
+        22
+      ],
+      "visible": false
+    }
+  ],
+  "lighting": {
+    "sky": "#ffeac2",
+    "fog": 0.016,
+    "direction": [
+      -0.72,
+      1,
+      0.27
+    ],
+    "keyColor": "#ffe4ae",
+    "keyIntensity": 7.7,
+    "fillSky": "#cce6ff",
+    "fillGround": "#cab38e",
+    "fillIntensity": 1.48,
+    "scatter": 0.00165
+  },
+  "props": [
+    {
+      "id": "pine",
+      "asset": "rapids-pine-a",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "id": "rucksack",
+      "asset": "trail-pack",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "owner": "hiker"
+    },
+    {
+      "id": "grass",
+      "asset": "fescue",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    }
+  ],
+  "forest": {
+    "seed": 449,
+    "season": "autumn",
+    "snowDepth": 0.19,
+    "creek": false,
+    "haze": 0.005,
+    "landscape": "track",
+    "foreground": {
+      "azimuth": 0.29670597283903605,
+      "center": 0
+    },
+    "objects": [
+      {
+        "kind": "rock",
+        "x": -2,
+        "z": -2.9,
+        "r": 0.81,
+        "h": 0.76
+      }
+    ],
+    "canopy": true,
+    "bearing": -0.58
+  },
+  "cast": [
+    {
+      "template": "camper",
+      "id": "hiker",
+      "position": [
+        -2.92,
+        0.018,
+        4.52
+      ],
+      "yaw": 2.65,
+      "coat": "#ff3521",
+      "grip": true,
+      "attention": true,
+      "stimuli": []
+    },
+    {
+      "template": "moose",
+      "id": "bull",
+      "position": [
+        4.05,
+        0.018,
+        -4.63
+      ],
+      "yaw": -1.4
+    }
+  ],
+  "marks": {
+    "end0": [
+      0.36,
+      0.018,
+      -0.32
+    ],
+    "end1": [
+      2.43,
+      0.018,
+      -4.33
+    ]
+  },
+  "beats": [
+    {
+      "actor": "hiker",
+      "id": "move0",
+      "at": 0,
+      "action": "walk",
+      "target": "end0",
+      "speed": 1.39,
+      "clip": "walk"
+    },
+    {
+      "actor": "bull",
+      "id": "move1",
+      "at": 2.92,
+      "action": "walk",
+      "target": "end1",
+      "speed": 1.38,
+      "clip": "walk"
+    },
+    {
+      "actor": "hiker",
+      "id": "glance2",
+      "at": 5.68,
+      "action": "look",
+      "target": "bull",
+      "duration": 3.2
+    }
+  ],
+  "title": "B",
+  "responsive": true,
+  "library": "library.json",
+  "edit": {
+    "in": 20,
+    "out": 368
+  },
+  "marksFX": [
+    {
+      "actor": "hiker",
+      "at": 4.67,
+      "kind": "alert",
+      "bone": "Head",
+      "offset": [
+        6,
+        -28
+      ],
+      "duration": 0.63,
+      "tilt": 0.12
+    }
+  ],
+  "acting": {
+    "survey": 8.85,
+    "person": "hiker",
+    "animal": "bull"
+  }
+}

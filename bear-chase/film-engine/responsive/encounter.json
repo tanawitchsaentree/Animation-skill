@@ -1,0 +1,189 @@
+{
+  "studioIdle": true,
+  "duration": 8,
+  "systems": [
+    "recast-navigation",
+    "rapier-physics",
+    "three-renderer",
+    "animation-mixer",
+    "json-director"
+  ],
+  "review": {
+    "type": "environment",
+    "stillAt": 2.5,
+    "proofAt": 2.573611111111111,
+    "poseStills": [
+      0.2,
+      2.5,
+      7.7
+    ],
+    "mustSee": [
+      "Red camper, pack and grip at V4 scale",
+      "Check foot contact, changes in pace and clear sight lines",
+      "animal1 responds by approach and retreats on wave"
+    ],
+    "exclusions": [
+      "No spinning in place or paths through obstacles"
+    ]
+  },
+  "camera": {
+    "position": [
+      9.94063796057305,
+      34.75,
+      32.5143617027432
+    ],
+    "target": [
+      0,
+      0.75,
+      0
+    ],
+    "width": 720,
+    "height": 1280,
+    "fov": 23
+  },
+  "stage": [
+    {
+      "center": [
+        0,
+        -0.2,
+        0
+      ],
+      "size": [
+        20,
+        0.4,
+        22
+      ],
+      "visible": false
+    }
+  ],
+  "lighting": {
+    "sky": "#ffeac2",
+    "fog": 0.016,
+    "direction": [
+      -0.72,
+      1,
+      0.27
+    ],
+    "keyColor": "#ffe4ae",
+    "keyIntensity": 7.7,
+    "fillSky": "#cce6ff",
+    "fillGround": "#cab38e",
+    "fillIntensity": 1.48,
+    "scatter": 0.00165
+  },
+  "props": [
+    {
+      "id": "pine",
+      "asset": "rapids-pine-a",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "id": "radio",
+      "asset": "trail-phone",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "owner": "hiker"
+    },
+    {
+      "id": "signal",
+      "owner": "hiker",
+      "asset": "trail-whistle",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rucksack",
+      "asset": "trail-pack",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "owner": "hiker"
+    }
+  ],
+  "forest": {
+    "seed": 459,
+    "season": "summer",
+    "snowDepth": 0.19,
+    "creek": false,
+    "haze": 0.0042,
+    "landscape": "track",
+    "foreground": {
+      "azimuth": 0.29670597283903605,
+      "center": 0
+    },
+    "wind": {
+      "speed": 2.35,
+      "bursts": 4.2,
+      "start": 0
+    },
+    "objects": []
+  },
+  "cast": [
+    {
+      "template": "camper",
+      "id": "hiker",
+      "position": [
+        0,
+        0.018,
+        2.6
+      ],
+      "yaw": 3.141592653589793,
+      "coat": "#ff3521",
+      "grip": true
+    },
+    {
+      "template": "wolf",
+      "id": "animal1",
+      "position": [
+        -2.24,
+        0.018,
+        -1.5
+      ],
+      "yaw": 0.5000300150483366,
+      "react": {
+        "mode": "approach",
+        "target": "hiker",
+        "retreatOn": "wave"
+      }
+    }
+  ],
+  "marks": {
+    "destination": [
+      0,
+      0.018,
+      -1.25
+    ]
+  },
+  "beats": [
+    {
+      "actor": "hiker",
+      "id": "travel",
+      "at": 0,
+      "action": "walk",
+      "speed": 1.44,
+      "target": "destination"
+    },
+    {
+      "actor": "hiker",
+      "id": "signal",
+      "action": "wave",
+      "after": "travel",
+      "duration": 1.8,
+      "target": "animal1"
+    }
+  ],
+  "title": "เดิน หมาป่าเข้าใกล้ โบกมือ ถอย",
+  "responsive": true
+}

@@ -1,6 +1,11 @@
 // Compile a reusable cast and beat sheet into the same shot the film engine checks.
 export const gestures=['look','point','wave','nod','call','read','whistle']
 export const templates={
+  trex:{asset:'trex',initial:'idle',height:4.68,radius:.79,groundOffset:.035,reach:4.65,turnRate:1.3},
+  moose:{asset:'moose',initial:'idle',height:2.13,radius:.57,groundOffset:.027,forwardOffset:Math.PI,reach:1.36,turnRate:2.4},
+  wolf:{asset:'forest-wolf',initial:'idle',height:1.03,radius:.42,scale:.91,forwardOffset:Math.PI/2,groundOffset:.466},
+  rabbit:{asset:'rabbit',initial:'Take 001',height:.35,radius:.12,scale:.0168},
+  robin:{asset:'eurasian-robin',initial:'Bird|air_fly_A0',height:.12,radius:.042,scale:.071},
   camper:{asset:'camper',initial:'stand',height:1.75,radius:.31,framing:'miniature-human'},
   grizzly:{asset:'grizzly',initial:'idle',height:1.1,radius:.42}
 }
@@ -28,9 +33,20 @@ export function direct(source){
   for(const [id,pos] of Object.entries(marks)){
     if(!valid(id)||ids.has(id)||!point(pos))throw Error('Invalid mark '+id)
   }
+  if(shot.responsive){
+    // The physical outline and the rendered scooter share one transform.
+    shot.forest.footprints=[]
+    for(const p of shot.props??[])if(p.asset==='pcx'){
+      const [x,,z]=p.position,a=p.yaw??0,k=p.scale??1
+      if(!Number.isFinite(k)||k<=0||!Number.isFinite(a))throw Error('Invalid parked prop transform')
+      for(const dx of [-.62,0,.62])shot.forest.footprints.push({x:x+dx*k*Math.cos(a),z:z-dx*k*Math.sin(a),r:.38*k,h:(dx===0?1.08:.68)*k})
+    }
+  }
   shot.review.bindings=bindings
   shot.directed=true
-  shot.cues=beats.map(b=>{
+  // A sustained goal is owned by the controller for the whole take.
+  // Explicit marks and finishing gestures still use the beat scheduler.
+  shot.cues=beats.filter(b=>!(b.continuous&&b.action==='walk'&&ids.get(b.actor)?.autonomy?.goal==='travel')).map(b=>{
     const spec=ids.get(b.actor)
     if(!shot.actors.includes(spec)||!valid(b.id)||preceding.has(b.id))throw Error('Unknown actor or invalid beat '+b.id)
     if([b.at,b.after,b.near].filter(v=>v!=null).length!==1||

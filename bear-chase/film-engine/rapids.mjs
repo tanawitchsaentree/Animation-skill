@@ -22,7 +22,7 @@ function rng(seed) {
   }
 }
 
-const noise = /* glsl */ `
+export const noise = /* glsl */ `
   float sq(float x) { return x*x; }
   float hash(vec2 p) {
     return fract(sin(dot(p,vec2(127.1,311.7))) * 43758.5453);

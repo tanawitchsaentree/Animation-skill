@@ -1,0 +1,229 @@
+{
+  "duration": 13.4,
+  "systems": [
+    "recast-navigation",
+    "rapier-physics",
+    "three-renderer",
+    "animation-mixer",
+    "json-director"
+  ],
+  "review": {
+    "type": "environment",
+    "stillAt": 8.200000000000001,
+    "proofAt": 7.4,
+    "mustSee": [
+      "Ears swivel and hoof stamps",
+      "Autumn understorey and continuous motion",
+      "Red camper, dark moose and legible silhouettes"
+    ],
+    "exclusions": [
+      "Spins, skating, vegetation over faces"
+    ],
+    "poseStills": [
+      0.44,
+      5.8,
+      8.16
+    ]
+  },
+  "camera": {
+    "position": [
+      9.94063796057305,
+      34.75,
+      32.5143617027432
+    ],
+    "target": [
+      0,
+      0.75,
+      0
+    ],
+    "width": 720,
+    "height": 1280,
+    "fov": 23
+  },
+  "stage": [
+    {
+      "center": [
+        0,
+        -0.2,
+        0
+      ],
+      "size": [
+        20,
+        0.4,
+        22
+      ],
+      "visible": false
+    }
+  ],
+  "lighting": {
+    "sky": "#ffeac2",
+    "fog": 0.016,
+    "direction": [
+      -0.72,
+      1,
+      0.27
+    ],
+    "keyColor": "#ffe4ae",
+    "keyIntensity": 7.7,
+    "fillSky": "#cce6ff",
+    "fillGround": "#cab38e",
+    "fillIntensity": 1.48,
+    "scatter": 0.00165
+  },
+  "props": [
+    {
+      "id": "pine",
+      "asset": "rapids-pine-a",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "id": "rucksack",
+      "asset": "trail-pack",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "owner": "hiker"
+    },
+    {
+      "id": "grass",
+      "asset": "fescue",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    }
+  ],
+  "forest": {
+    "seed": 379,
+    "season": "autumn",
+    "snowDepth": 0.19,
+    "creek": false,
+    "haze": 0.005,
+    "landscape": "track",
+    "foreground": {
+      "azimuth": 0.29670597283903605,
+      "center": 0
+    },
+    "objects": [
+      {
+        "kind": "rock",
+        "x": -1.1,
+        "z": -3.15,
+        "r": 0.86,
+        "h": 1.2
+      }
+    ],
+    "canopy": true,
+    "bearing": 1.25
+  },
+  "cast": [
+    {
+      "template": "camper",
+      "id": "hiker",
+      "position": [
+        3.66,
+        0.018,
+        1
+      ],
+      "yaw": -1.88,
+      "coat": "#ff3521",
+      "grip": true,
+      "attention": true,
+      "stimuli": []
+    },
+    {
+      "template": "moose",
+      "id": "bull",
+      "position": [
+        -3.78,
+        0.018,
+        -1.18
+      ],
+      "yaw": 1.27
+    }
+  ],
+  "marks": {
+    "end0": [
+      -1.79,
+      0.018,
+      -0.51
+    ]
+  },
+  "beats": [
+    {
+      "actor": "bull",
+      "id": "move0",
+      "at": 0,
+      "action": "walk",
+      "target": "end0",
+      "speed": 1.54,
+      "clip": "walk"
+    },
+    {
+      "actor": "hiker",
+      "id": "glance1",
+      "at": 0.3,
+      "action": "look",
+      "target": "bull",
+      "duration": 2.7
+    }
+  ],
+  "title": "C",
+  "responsive": true,
+  "library": "library.json",
+  "edit": {
+    "in": 0,
+    "out": 282
+  },
+  "marksFX": [
+    {
+      "actor": "hiker",
+      "at": 3.1,
+      "kind": "question",
+      "bone": "Head",
+      "offset": [
+        6,
+        -28
+      ],
+      "duration": 0.63,
+      "tilt": 0.12
+    },
+    {
+      "actor": "hiker",
+      "at": 8.21,
+      "kind": "alert",
+      "bone": "Head",
+      "offset": [
+        6,
+        -28
+      ],
+      "duration": 0.63,
+      "tilt": 0.12
+    },
+    {
+      "actor": "bull",
+      "at": 8.06,
+      "kind": "alert",
+      "bone": "ElkScull_043",
+      "offset": [
+        6,
+        -28
+      ],
+      "duration": 0.42,
+      "tilt": 0.12
+    }
+  ],
+  "acting": {
+    "warn": 4.85,
+    "stamp": 8.15,
+    "person": "hiker",
+    "animal": "bull"
+  }
+}

@@ -1,0 +1,22 @@
+Moose Fall • ถ้ามูสพุ่งใส่คุณ
+เสียงพากย์ Mek — Deep Thai Storyteller & Narrator จากไฟล์ ElevenLabs ของผู้ใช้ วันที่ 2 มกราคม 2027 เวลา 00_52_35 ตามชื่อไฟล์
+ภาพจำลองสามมิติในป่าแคนาดาช่วงใบไม้ร่วง เสียงลม ใบไม้ กีบเท้า และดนตรีแต่งประกอบฉากนี้
+
+Lose-the-moose — eyork4633
+https://sketchfab.com/3d-models/lose-the-moose-4e1afd1297e7483bbdafc0a169f86f6a
+Adapted animation selection, heading, gait, warning gesture and charge.
+Free Pack - Stylized Grass — PolyOne Studio
+https://sketchfab.com/3d-models/free-pack-stylized-grass-94d59aa1c7414a4c9fa2ea1646ab1758
+Rescaled, tinted and instanced on terrain.
+Both models licensed CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Camper by vibeassets (CC0), recolored. Custom protective pose and grip.
+Standing by ACCAD, The Ohio State University. Retargeted with IK.
+https://accad.osu.edu/research/motion-lab/mocap-system-and-data
+https://creativecommons.org/licenses/by/3.0/
+Trail pack, Walking.fbx, CoopChampions pine material from the local production library.
+
+ข้อมูลพฤติกรรมมูสสำหรับเรื่องจำลอง
+https://parks.canada.ca/pn-np/nb/kouchibouguac/visit/securite-safety/faune-wildlife/orignal-moose
+https://www.adfg.alaska.gov/index.cfm?adfg=livewith.aggressivemoose

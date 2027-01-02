@@ -3,7 +3,7 @@ import {Snowpack,depthAt,N,CELL} from './snowpack.mjs'
 
 // One reusable grid per touched tile. Only deformation and surface gradients
 // change. Replay sparse foot events for seeks instead of storing a map per frame.
-export function snowMesh(scene,snow){
+export function snowMesh(scene,snow,surfaceHeight=(x,z)=>depthAt(x,z,snow.depth)-.012){
   const field=new Snowpack(snow.depth),pool=new Map()
   const material=new T.ShaderMaterial({
     uniforms:{base:{value:null},fullView:{value:new T.Matrix4()},sunDir:{value:new T.Vector3(-.92,1,.09).normalize()}},
@@ -25,6 +25,7 @@ export function snowMesh(scene,snow){
       uniform sampler2D base;
       uniform vec3 sunDir;
       void main(){
+        if(abs(deformation.x)<.0001)discard;
         vec2 uv=projected.xy/projected.w*.5+.5;
         vec3 original=texture2D(base,uv).rgb;
         vec3 normal=normalize(vec3(-deformation.y,1.,-deformation.z));
@@ -50,7 +51,7 @@ export function snowMesh(scene,snow){
       geo.attributes.position.setUsage(T.DynamicDrawUsage)
       geo.userData.base=new Float32Array((N+1)**2)
       for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
-        geo.userData.base[j*(N+1)+i]=depthAt((tile.x*N+i)*CELL,(tile.z*N+j)*CELL,snow.depth)-.012
+        geo.userData.base[j*(N+1)+i]=surfaceHeight((tile.x*N+i)*CELL,(tile.z*N+j)*CELL)
       }
       geo.setAttribute('change',new T.BufferAttribute(new Float32Array((N+1)**2*3),3).setUsage(T.DynamicDrawUsage))
       mesh=new T.Mesh(geo,material)
@@ -83,7 +84,7 @@ export function snowMesh(scene,snow){
     for(let i=cursor-1;i>=0&&n<192;i--){
       const {tick:start,x,z,yaw,volume}=snow.stamps[i],age=(tick-start)/60
       if(age>.44)break
-      const height=depthAt(x,z,snow.depth)
+      const height=surfaceHeight(x,z)
       const count=Math.min(36,Math.floor(volume*9800))
       for(let j=0;j<count&&n<192;j++){
         const a=j*2.4+start

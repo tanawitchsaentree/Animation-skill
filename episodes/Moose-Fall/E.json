@@ -1,0 +1,241 @@
+{
+  "duration": 11,
+  "systems": [
+    "recast-navigation",
+    "rapier-physics",
+    "three-renderer",
+    "animation-mixer",
+    "json-director"
+  ],
+  "review": {
+    "type": "environment",
+    "stillAt": 1.71,
+    "proofAt": 0.91,
+    "mustSee": [
+      "Charge and escape behind barrier",
+      "Autumn understorey and continuous motion",
+      "Red camper, dark moose and legible silhouettes"
+    ],
+    "exclusions": [
+      "Spins, skating, vegetation over faces"
+    ],
+    "poseStills": [
+      0.4,
+      1.78,
+      3.24,
+      5.3
+    ]
+  },
+  "camera": {
+    "position": [
+      9.94063796057305,
+      34.75,
+      32.5143617027432
+    ],
+    "target": [
+      0,
+      0.75,
+      0
+    ],
+    "width": 720,
+    "height": 1280,
+    "fov": 23
+  },
+  "stage": [
+    {
+      "center": [
+        0,
+        -0.2,
+        0
+      ],
+      "size": [
+        20,
+        0.4,
+        22
+      ],
+      "visible": false
+    }
+  ],
+  "lighting": {
+    "sky": "#ffeac2",
+    "fog": 0.016,
+    "direction": [
+      -0.72,
+      1,
+      0.27
+    ],
+    "keyColor": "#ffe4ae",
+    "keyIntensity": 7.7,
+    "fillSky": "#cce6ff",
+    "fillGround": "#cab38e",
+    "fillIntensity": 1.48,
+    "scatter": 0.00165
+  },
+  "props": [
+    {
+      "id": "pine",
+      "asset": "rapids-pine-a",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "id": "rucksack",
+      "asset": "trail-pack",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "owner": "hiker"
+    },
+    {
+      "id": "grass",
+      "asset": "fescue",
+      "position": [
+        0,
+        -30,
+        0
+      ]
+    }
+  ],
+  "forest": {
+    "seed": 423,
+    "season": "autumn",
+    "snowDepth": 0.19,
+    "creek": false,
+    "haze": 0.005,
+    "landscape": "track",
+    "foreground": {
+      "azimuth": 0.29670597283903605,
+      "center": 0
+    },
+    "objects": [
+      {
+        "kind": "pine",
+        "x": -1.65,
+        "z": -0.54,
+        "r": 0.53,
+        "h": 7.6
+      },
+      {
+        "kind": "rock",
+        "x": -4.68,
+        "z": -2.4,
+        "r": 0.89,
+        "h": 1.4
+      }
+    ],
+    "canopy": true,
+    "bearing": -1.545
+  },
+  "cast": [
+    {
+      "template": "camper",
+      "id": "hiker",
+      "position": [
+        2.4,
+        0.018,
+        0.05
+      ],
+      "yaw": -1.54,
+      "coat": "#ff3521",
+      "grip": true,
+      "attention": true,
+      "stimuli": []
+    },
+    {
+      "template": "moose",
+      "id": "bull",
+      "position": [
+        5.06,
+        0.018,
+        -0.48
+      ],
+      "yaw": -1.42
+    }
+  ],
+  "marks": {
+    "end0": [
+      -3.1,
+      0.018,
+      -0.08
+    ],
+    "end1": [
+      0.25,
+      0.018,
+      -0.52
+    ]
+  },
+  "beats": [
+    {
+      "actor": "hiker",
+      "id": "move0",
+      "at": 0.36,
+      "action": "walk",
+      "target": "end0",
+      "speed": 3.42,
+      "clip": "run"
+    },
+    {
+      "actor": "bull",
+      "id": "move1",
+      "at": 0.83,
+      "action": "walk",
+      "target": "end1",
+      "speed": 6.8,
+      "clip": "run"
+    },
+    {
+      "actor": "hiker",
+      "id": "glance2",
+      "action": "look",
+      "target": "bull",
+      "duration": 2.7,
+      "after": "move0"
+    }
+  ],
+  "title": "E",
+  "responsive": true,
+  "library": "library.json",
+  "edit": {
+    "in": 0,
+    "out": 210
+  },
+  "marksFX": [
+    {
+      "actor": "hiker",
+      "at": 1.21,
+      "kind": "alert",
+      "bone": "Head",
+      "offset": [
+        6,
+        -28
+      ],
+      "duration": 0.63,
+      "tilt": 0.12
+    },
+    {
+      "actor": "bull",
+      "at": 3.73,
+      "kind": "question",
+      "bone": "ElkScull_043",
+      "offset": [
+        6,
+        -28
+      ],
+      "duration": 0.86,
+      "tilt": 0.12
+    }
+  ],
+  "acting": {
+    "chase": true,
+    "peek": 4.2,
+    "stamp": 6.21,
+    "warn": 0.01,
+    "person": "hiker",
+    "animal": "bull"
+  }
+}

@@ -1,0 +1,83 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peej • Storyboard</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1360px;background:#101c19;color:#f2efe2;font:16px system-ui;padding:3vh 4vw}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}small,b,time{color:#ffc46e;letter-spacing:.08em;font:600 13px monospace}h1,h2,p{margin:5px 0}h1{font-size:clamp(22px,3vw,36px)}p{color:#b5c8bd;line-height:1.6}main{display:grid;grid-template-columns:min(37vw,38vh) 1fr;gap:4vw;margin:20px 0}figure{margin:0;aspect-ratio:9/16;overflow:hidden;position:relative;border-radius:12px;background:#27352d}.shot{position:absolute;inset:0;background-size:cover;background-position:center}#leaf{position:absolute;inset:0;width:100%;height:100%;filter:blur(2px)}article{min-width:0;display:flex;flex-direction:column;justify-content:center}button{cursor:pointer;color:inherit;background:#243731;border:1px solid #395048;border-radius:9px;padding:9px 15px;font:600 15px system-ui}button:hover,button.active{border-color:#ffc46e}#play{background:#ffc46e;color:#14251c;min-width:96px}nav{flex-wrap:wrap;justify-content:flex-start}#strip{display:flex;overflow:auto;gap:9px;padding:8px 0;scrollbar-width:thin}#strip button{flex:none;padding:5px;min-width:82px}#strip figure{height:clamp(80px,16vh,172px);margin:auto auto 5px;border-radius:5px}#wave{width:100%;height:74px;cursor:pointer;touch-action:none;margin:12px 0}#desc{min-height:4em}footer{border-top:1px solid #395048;padding-top:15px}#sheet{display:none}#clock{font-size:17px}#tag{margin-top:18px}#note{font-size:14px}
+@media(max-width:740px){main{grid-template-columns:1fr;gap:12px}main>figure{width:22vh;margin:auto}h2{font-size:20px}#desc{min-height:0}button{padding:7px}header small{display:none}#wave{height:44px;margin:4px 0}}
+@media print{body{max-width:none;padding:28px;background:#f6f2e8;color:#15342c}main,footer,header button{display:none}#sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:16px}p{color:#365048}small,b,time{color:#97511d}section{break-inside:avoid}section figure{margin-bottom:10px}h2{font-size:20px}section p{font-size:16px}}
+</style>
+<header><div><small>FIELD NOTES　/　PEEJ　 •　 9 × 16</small><h1 id="title"></h1></div><button onclick="print()">พิมพ์บอร์ด ↗</button></header>
+<main><figure><div class="shot" id="hero"></div><canvas id="leaf" width="360" height="640"></canvas></figure>
+<article><div class="row"><b id="num"></b><time id="clock"></time></div><h2 id="action"></h2><p id="desc"></p>
+<nav><button id="play">▶ เล่น</button><button id="prev">← ก่อน</button><button id="next">ถัดไป →</button><button id="cut">ดูรอยต่อใบไม้</button></nav>
+<canvas id="wave" width="1200" height="120" aria-label="เลือกเวลา"></canvas>
+<div class="row"><small>STORYBOARD</small><span id="range"></span></div><div id="strip"></div>
+</article></main><footer><nav id="cuts"></nav><p id="note"></p></footer><div id="sheet"></div>
+<audio id="a" preload="auto" src="data:audio/mpeg;base64,@audio"></audio>
+<script>
+const data=@data, waveData=@wave, $=id=>document.getElementById(id), a=$('a'), frames=data.frames, end=data.duration
+const urls=["data:image/png;base64,@img(board.png)"]
+function style(i){return "background-image:url("+urls[0]+");background-size:400% 200%;background-position:"+(i%4*100/3)+"% "+Math.floor(i/4)*100+"%"}
+const fmt=t=>t.toFixed(2).padStart(5,'0')
+$('title').textContent=data.title
+$('note').textContent=data.note
+let index=-1,stop=Infinity,selected=0
+function choose(i){stop=Infinity;a.currentTime=frames[i][0];draw()}
+function preview(i){selected=i;const t=frames[i][0];stop=t+1.2;a.currentTime=t-1.2;a.play()}
+const cuts=[]
+frames.forEach(([t,name,detail,img,wipe],i)=>{
+ const card='<figure><div class="shot" style="'+style(img)+'"></div></figure>'
+ const el=document.createElement('button');el.innerHTML=card+'<time>'+fmt(t)+'</time>';el.onclick=()=>choose(i);el.title=name;$('strip').append(el)
+ $('sheet').insertAdjacentHTML('beforeend','<section>'+card+'<b>'+String(i+1).padStart(2,'0')+'　/　'+fmt(t)+' – '+fmt(frames[i+1]?.[0]??end)+' s '+(wipe?' • LEAF':'')+'</b><h2>'+name+'</h2><p>'+detail+'</p></section>')
+ if(wipe){cuts.push(i);let btn=document.createElement('button');btn.textContent='🍂 '+fmt(t)+'　'+name;btn.onclick=()=>preview(i);$('cuts').append(btn)}
+})
+$('play').onclick=()=>{stop=Infinity;a.paused?a.play():a.pause()}
+$('prev').onclick=()=>choose(Math.max(0,index-1))
+$('next').onclick=()=>choose(Math.min(frames.length-1,index+1))
+$('cut').onclick=()=>preview(cuts.find(i=>frames[i][0]>a.currentTime+.1)??cuts[0])
+onkeydown=e=>{if(e.target.tagName==='BUTTON'&&e.code==='Space')return;let k={Space:'play',ArrowLeft:'prev',ArrowRight:'next'}[e.code];if(k){e.preventDefault();$(k).click()}}
+function seek(e){stop=Infinity;a.currentTime=Math.min(end,Math.max(0,e.offsetX/$('wave').clientWidth*end));draw()}
+$('wave').onpointerdown=e=>{$('wave').setPointerCapture(e.pointerId);seek(e)}
+$('wave').onpointermove=e=>{if(e.buttons)seek(e)}
+const ctx=$('leaf').getContext('2d'),wc=$('wave').getContext('2d')
+function foliage(dt){
+ const c=ctx;c.clearRect(0,0,360,640)
+ if(Math.abs(dt)>.39)return
+ const u=dt/.39
+ for(let j=0;j<10;j++){
+ c.save()
+ let large=j===9
+ c.translate(180+u*1140+(large?0:Math.sin(j*18)*370),large?320+u*260:((j*283)%700)+u*320)
+ c.rotate((large?-.63:j*2.2)+u*.65)
+ const r=large?570:96+15*j;c.scale(r,r*(large?.84:.52))
+ let g=c.createLinearGradient(0,-.8,.25,.9)
+ const colors=[['#5a661e','#b5be4d','#4a5718'],['#793716','#ec9a29','#83330b'],['#213d18','#779543','#243b0d']][j%3]
+ colors.forEach((v,k)=>g.addColorStop(k*.5,v))
+ c.fillStyle=g;c.beginPath();c.moveTo(-1,0);c.bezierCurveTo(-.73,-1.16,.36,-1,1,0);c.bezierCurveTo(.45,.93,-.56,1.12,-1,0);c.fill();c.clip()
+ c.strokeStyle='#ffed9e69';c.lineWidth=.013;c.beginPath();c.moveTo(-1,0);c.lineTo(1,0);c.stroke()
+ for(let n=-9;n<10;n++)for(let side of [-1,1]){
+ c.lineWidth=.004;c.beginPath();c.moveTo(n*.105,0);c.quadraticCurveTo(n*.105+.36,.22*side,n*.105+.53,.81*side);c.stroke()}
+ c.restore()
+ }}
+function draw(){
+ const t=a.currentTime
+ if(t>=stop){a.pause();stop=Infinity}
+ const i=Math.max(0,frames.findLastIndex(x=>x[0]<=t))
+ if(i!==index){
+ index=i;let [start,name,description,img,wipe]=frames[i]
+ $('hero').style.cssText=style(img);$('num').textContent='FRAME　'+(i+1)+' / '+frames.length+(wipe?'　•　LEAF':'')
+ $('action').textContent=name;$('desc').textContent=description
+ $('range').textContent=fmt(start)+' – '+fmt(frames[i+1]?.[0]??end)+' s'
+ Array.from($('strip').children).forEach((b,j)=>b.classList.toggle('active',i===j))
+ let b=$('strip').children[i];$('strip').scrollLeft=b.offsetLeft-$('strip').offsetLeft-90
+ }
+ $('clock').textContent=fmt(t)+' / '+fmt(end)+' s'
+ $('play').textContent=a.paused?'▶ เล่น':'Ⅱ หยุด'
+ foliage(cuts.map(j=>t-frames[j][0]).find(d=>Math.abs(d)<.39)??1)
+ wc.clearRect(0,0,1200,120)
+ waveData.forEach((h,k)=>{wc.fillStyle=k/600<t/end?'#fbc782':'#628776';wc.fillRect(k*2,60-h/2,1.4,h+1)})
+ for(let [s,,,,w] of frames){wc.fillStyle=w?'#ffc46e':'#ffffff60';wc.fillRect(s/end*1200,0,2,120)}
+ wc.fillStyle='white';wc.fillRect(t/end*1200,0,4,120)
+}
+function tick(){draw();if(!a.paused)requestAnimationFrame(tick)}
+a.onplay=tick;a.onpause=draw;a.onseeked=draw;draw()
+</script></html>
